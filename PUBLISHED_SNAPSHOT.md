@@ -16,11 +16,11 @@
 | `a7a96e3` | attempt_4 | accepted | cifar10_agentic_test_accuracy=0.9340, cifar10_gain_over_best_static=0.0023, gsm8k_gain_over_best_static=0.0768 |
 | `576b994` | attempt_1 | rejected | cifar10_agentic_test_accuracy=0.9340, cifar10_gain_over_best_static=0.0023, gsm8k_gain_over_best_static=0.0768 |
 | `576b994` | attempt_2 | rejected | cifar10_agentic_test_accuracy=0.9340, cifar10_gain_over_best_static=0.0023, gsm8k_gain_over_best_static=0.0768 |
-| `576b994` | attempt_4 | rejected |  |
-| `576b994` | attempt_5 | rejected |  |
-| `576b994` | attempt_6 | rejected |  |
-| `576b994` | attempt_7 | rejected |  |
-| `576b994` | attempt_8 | rejected |  |
+| `576b994` | attempt_4 | rejected | not scored: AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest. |
+| `576b994` | attempt_5 | rejected | not scored: AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest. |
+| `576b994` | attempt_6 | rejected | not scored: AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest. |
+| `576b994` | attempt_7 | rejected | not scored: AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest. |
+| `576b994` | attempt_8 | rejected | not scored: AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest. |
 
 ## Files left out (over 50 MB)
 
