@@ -1,0 +1,48 @@
+=== LLM agent chooses optimizer during neural network training based on training dynamics
+{
+  "error": "Paper-finder service not running at localhost:8000",
+  "fallback": true,
+  "message": "Proceeding with manual search (arXiv, Semantic Scholar, Papers with Code)"
+}
+
+Results saved to: paper_search_results/LLM_agent_chooses_optimizer_during_neural_network_training_based_on_training_dyn_20261126_024909.jsonl
+=== learned optimizers and hyperparameter schedule adaptation online
+{
+  "error": "Paper-finder service not running at localhost:8000",
+  "fallback": true,
+  "message": "Proceeding with manual search (arXiv, Semantic Scholar, Papers with Code)"
+}
+
+Results saved to: paper_search_results/learned_optimizers_and_hyperparameter_schedule_adaptation_online_20261126_024909.jsonl
+=== switching optimizers during training Adam to SGD
+{
+  "error": "Paper-finder service not running at localhost:8000",
+  "fallback": true,
+  "message": "Proceeding with manual search (arXiv, Semantic Scholar, Papers with Code)"
+}
+
+Results saved to: paper_search_results/switching_optimizers_during_training_Adam_to_SGD_20261126_024910.jsonl
+=== large language models as optimizers hyperparameter tuning
+{
+  "error": "Paper-finder service not running at localhost:8000",
+  "fallback": true,
+  "message": "Proceeding with manual search (arXiv, Semantic Scholar, Papers with Code)"
+}
+
+Results saved to: paper_search_results/large_language_models_as_optimizers_hyperparameter_tuning_20261126_024910.jsonl
+=== population based training adaptive hyperparameter schedules
+{
+  "error": "Paper-finder service not running at localhost:8000",
+  "fallback": true,
+  "message": "Proceeding with manual search (arXiv, Semantic Scholar, Papers with Code)"
+}
+
+Results saved to: paper_search_results/population_based_training_adaptive_hyperparameter_schedules_20261126_024910.jsonl
+=== benchmarking neural network training algorithms optimizers
+{
+  "error": "Paper-finder service not running at localhost:8000",
+  "fallback": true,
+  "message": "Proceeding with manual search (arXiv, Semantic Scholar, Papers with Code)"
+}
+
+Results saved to: paper_search_results/benchmarking_neural_network_training_algorithms_optimizers_20261126_024910.jsonl

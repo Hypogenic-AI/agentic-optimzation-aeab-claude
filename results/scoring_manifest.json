@@ -1,0 +1,403 @@
+{
+  "cifar10": {
+    "runs": [
+      {
+        "method": "sgd",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_sgd_s0.pt"
+      },
+      {
+        "method": "adamw",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_adamw_s0.pt"
+      },
+      {
+        "method": "lion",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_lion_s0.pt"
+      },
+      {
+        "method": "muon",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_muon_s0.pt"
+      },
+      {
+        "method": "control_random_switch",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_random_switch_s0.pt"
+      },
+      {
+        "method": "control_adamw_to_sgd",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_adamw_to_sgd_s0.pt"
+      },
+      {
+        "method": "sgd",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_sgd_s1.pt"
+      },
+      {
+        "method": "adamw",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_adamw_s1.pt"
+      },
+      {
+        "method": "lion",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_lion_s1.pt"
+      },
+      {
+        "method": "muon",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_muon_s1.pt"
+      },
+      {
+        "method": "control_random_switch",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_random_switch_s1.pt"
+      },
+      {
+        "method": "control_adamw_to_sgd",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_adamw_to_sgd_s1.pt"
+      },
+      {
+        "method": "sgd",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_sgd_s2.pt"
+      },
+      {
+        "method": "adamw",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_adamw_s2.pt"
+      },
+      {
+        "method": "lion",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_lion_s2.pt"
+      },
+      {
+        "method": "muon",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_muon_s2.pt"
+      },
+      {
+        "method": "control_random_switch",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_random_switch_s2.pt"
+      },
+      {
+        "method": "control_adamw_to_sgd",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_adamw_to_sgd_s2.pt"
+      },
+      {
+        "method": "sgd",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_sgd_s3.pt"
+      },
+      {
+        "method": "adamw",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_adamw_s3.pt"
+      },
+      {
+        "method": "lion",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_lion_s3.pt"
+      },
+      {
+        "method": "muon",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_muon_s3.pt"
+      },
+      {
+        "method": "control_random_switch",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_random_switch_s3.pt"
+      },
+      {
+        "method": "control_adamw_to_sgd",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_adamw_to_sgd_s3.pt"
+      },
+      {
+        "method": "sgd",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_sgd_s4.pt"
+      },
+      {
+        "method": "adamw",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_adamw_s4.pt"
+      },
+      {
+        "method": "lion",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_lion_s4.pt"
+      },
+      {
+        "method": "muon",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_muon_s4.pt"
+      },
+      {
+        "method": "control_random_switch",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_random_switch_s4.pt"
+      },
+      {
+        "method": "control_adamw_to_sgd",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_adamw_to_sgd_s4.pt"
+      },
+      {
+        "method": "control_snapshot_select",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_snapshot_select_s0.pt"
+      },
+      {
+        "method": "control_snapshot_select",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_snapshot_select_s1.pt"
+      },
+      {
+        "method": "control_snapshot_select",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_snapshot_select_s2.pt"
+      },
+      {
+        "method": "control_snapshot_select",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_snapshot_select_s3.pt"
+      },
+      {
+        "method": "control_snapshot_select",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_snapshot_select_s4.pt"
+      },
+      {
+        "method": "agentic",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_agentic_s0.pt",
+        "decision_log": "results/logs/cifar10_agentic_s0_decisions.jsonl"
+      },
+      {
+        "method": "agentic",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_agentic_s1.pt",
+        "decision_log": "results/logs/cifar10_agentic_s1_decisions.jsonl"
+      },
+      {
+        "method": "agentic",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_agentic_s2.pt",
+        "decision_log": "results/logs/cifar10_agentic_s2_decisions.jsonl"
+      },
+      {
+        "method": "agentic",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_agentic_s3.pt",
+        "decision_log": "results/logs/cifar10_agentic_s3_decisions.jsonl"
+      },
+      {
+        "method": "agentic",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_agentic_s4.pt",
+        "decision_log": "results/logs/cifar10_agentic_s4_decisions.jsonl"
+      },
+      {
+        "method": "control_hparam_policy_v7",
+        "seed": 0,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_hparam_policy_v7_s0.pt"
+      },
+      {
+        "method": "control_hparam_policy_v7",
+        "seed": 1,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_hparam_policy_v7_s1.pt"
+      },
+      {
+        "method": "control_hparam_policy_v7",
+        "seed": 2,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_hparam_policy_v7_s2.pt"
+      },
+      {
+        "method": "control_hparam_policy_v7",
+        "seed": 3,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_hparam_policy_v7_s3.pt"
+      },
+      {
+        "method": "control_hparam_policy_v7",
+        "seed": 4,
+        "optimizer_steps": 1080,
+        "checkpoint": "results/ckpt/cifar10_control_hparam_policy_v7_s4.pt"
+      }
+    ]
+  },
+  "gsm8k": {
+    "base_model": "models/Qwen2.5-0.5B-Instruct",
+    "runs": [
+      {
+        "method": "adamw",
+        "seed": 0,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/adamw_s0.jsonl"
+      },
+      {
+        "method": "lion",
+        "seed": 0,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/lion_s0.jsonl"
+      },
+      {
+        "method": "sgd",
+        "seed": 0,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/sgd_s0.jsonl"
+      },
+      {
+        "method": "adamw",
+        "seed": 1,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/adamw_s1.jsonl"
+      },
+      {
+        "method": "muon",
+        "seed": 0,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/muon_s0.jsonl"
+      },
+      {
+        "method": "sgd",
+        "seed": 1,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/sgd_s1.jsonl"
+      },
+      {
+        "method": "lion",
+        "seed": 1,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/lion_s1.jsonl"
+      },
+      {
+        "method": "muon",
+        "seed": 1,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/muon_s1.jsonl"
+      },
+      {
+        "method": "adamw",
+        "seed": 2,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/adamw_s2.jsonl"
+      },
+      {
+        "method": "sgd",
+        "seed": 2,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/sgd_s2.jsonl"
+      },
+      {
+        "method": "lion",
+        "seed": 2,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/lion_s2.jsonl"
+      },
+      {
+        "method": "muon",
+        "seed": 2,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/muon_s2.jsonl"
+      },
+      {
+        "method": "control_random_switch",
+        "seed": 0,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/control_random_switch_s0.jsonl"
+      },
+      {
+        "method": "control_random_switch",
+        "seed": 1,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/control_random_switch_s1.jsonl"
+      },
+      {
+        "method": "control_snapshot_select",
+        "seed": 1,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/control_snapshot_select_s1.jsonl"
+      },
+      {
+        "method": "control_snapshot_select",
+        "seed": 0,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/control_snapshot_select_s0.jsonl"
+      },
+      {
+        "method": "agentic",
+        "seed": 1,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/agentic_s1.jsonl",
+        "decision_log": "results/logs/gsm8k_agentic_s1_decisions.jsonl"
+      },
+      {
+        "method": "agentic",
+        "seed": 0,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/agentic_s0.jsonl",
+        "decision_log": "results/logs/gsm8k_agentic_s0_decisions.jsonl"
+      },
+      {
+        "method": "agentic",
+        "seed": 2,
+        "optimizer_steps": 448,
+        "generations": "results/gsm8k/agentic_s2.jsonl",
+        "decision_log": "results/logs/gsm8k_agentic_s2_decisions.jsonl"
+      }
+    ]
+  }
+}

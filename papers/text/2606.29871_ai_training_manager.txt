@@ -1,0 +1,855 @@
+AI Training Manager: Bounded Closed-Loop Control of Adaptive Training
+Recipes
+Anjali Rao1, Nikhil Kamalkumar Advani1
+1Independent Researcher
+10.anjalirao@gmail.com, nik.advani16@gmail.com
+Abstract
+We present the AI Training Manager, a bounded LLM-based
+metacognitive monitoring-and-control layer for machine-
+learning training. The Manager asynchronously observes
+structured telemetry from an active training run, assesses the
+current training regime, and selects adaptive interventions
+through a constrained, deterministically verified action inter-
+face. We evaluate the feasibility of this architecture using de-
+liberately induced, interpretable failure modes in supervised
+and reinforcement learning tasks. For supervised learning, we
+induce a multi-objective overfitting failure in a GPT-2-style
+model trained on TinyStories. The manager prevents the re-
+sulting late-run validation collapse, reducing the final valida-
+tion loss by 54.3% relative to the same stressed recipe. For re-
+inforcement learning, we study robotic reaching under oppos-
+ing multifactor stress regimes. In a conservative regime, the
+manager raises final deterministic safe success from 0.413 to
+0.705. In an aggressive regime, it raises the safe success from
+0.121 to 0.764. The same manager instructions and action
+surface are used in both regimes. These results suggest that
+bounded LLM reasoning can provide a practical metacogni-
+tive control layer over ongoing learning processes.
+Introduction
+Training a machine-learning model requires choosing a
+training recipe: optimizer settings, learning-rate schedules,
+regularization, loss or reward weights, exploration settings,
+and other controls that shape how learning proceeds. Some
+of these controls remain fixed, while others may follow pre-
+defined schedules or feedback rules. In either case, choices
+that are reasonable when a run begins may become poorly
+matched to its evolving state. A model may begin to over-
+fit, one objective may saturate while another deteriorates, or
+an RL agent may explore too little to learn effectively, or
+so aggressively that unsafe behavior impedes learning. Such
+regimes can involve several interacting training controls and
+may require different, sometimes opposing, corrective re-
+sponses.
+Discovering such problems late can be expensive. Large
+perception, language, and embodied-learning workloads
+may require substantial compute time, so an unsuitable train-
+ing recipe can waste days of computation before its effects
+Copyright © 2026, Association for the Advancement of Artificial
+Intelligence (www.aaai.org). All rights reserved.
+META-LEVEL: AI Training Manager
+monitor, reason, control
+OBJECT-LEVEL: Active Training Process
+optimizer, training recipe
+MONITORING 
+CHANNEL
+telemetry,
+active training recipe
+CONTROL 
+CHANNEL
+recipe updates,
+expected outcome
+Figure 1: Training as a metacognitive monitoring-and-
+control problem. The active training process forms the
+object level, the AI Training Manager operates at the
+meta level, telemetry provides the monitoring channel, and
+bounded updates provide the control channel.
+become clear. The usual response is then to diagnose the
+run, modify its training controls, and restart or resume from
+a checkpoint. This motivates a supervisory mechanism that
+can instead inspect an active run, reason about its evolving
+training state, and make bounded corrective interventions
+while training is still underway.
+We formulate this form of in-run intervention as a
+metacognitive monitoring-and-control problem. In the clas-
+sical two-level account of metacognition, an object-level
+process is observed through a monitoring channel, while
+control from a meta level regulates that process (Nelson and
+Narens 1990). Here, the optimizer and environment form
+the object-level; structured telemetry provides monitoring;
+bounded changes to the active training recipe provide con-
+trol. The meta-level is executed by the AI Training Man-
+ager: an LLM-based supervisor that monitors an ongoing
+run, assesses its current training regime, selects a bounded
+intervention, and subsequently observes the consequences
+of that intervention. We use metacognitive in this functional,
+system-level sense and do not claim introspective awareness
+by the underlying learned model.
+At periodic monitoring points, the Manager receives
+structured telemetry, the current training recipe, recent eval-
+arXiv:2606.29871v3  [cs.AI]  30 Sep 2026
+uations, and intervention history. It reasons over this evi-
+dence and selects an intervention from a predefined action
+surface. Crucially, the Manager does not modify learned
+model parameters directly; model weights continue to be up-
+dated by the ordinary optimizer. Instead, it modifies only ex-
+posed training controls, such as learning rates, loss or reward
+weights, regularization, exploration settings, and optimizer
+configuration. Proposed actions must satisfy deterministic
+schema and bounds checks before execution. Manager infer-
+ence proceeds asynchronously with object-level optimiza-
+tion, allowing reasoning and intervention to occur during the
+active run rather than only between experiments. The Man-
+ager also records the consequence it expects from each inter-
+vention, so subsequent observations can inform later meta-
+level decisions. The central idea is to replace a collection of
+failure-specific state-to-action rules with a common super-
+visory loop that can interpret heterogeneous evidence and
+choose among bounded controls according to the current
+training regime.
+We evaluate the approach on supervised and reinforce-
+ment learning with three independent seeds per condition.
+On a TinyStories (Eldan and Li 2023) overfitting stress
+test, the AI Training Manager reduces final validation loss
+by 54.3%. We then evaluate randomized robotic reaching
+under opposing multifactor stress regimes spanning explo-
+ration, reward shaping, and policy-update dynamics. The
+same manager instructions, action surface, model configu-
+ration, and decision procedure are used in both RL regimes.
+The Manager increases final deterministic safe success from
+0.413 to 0.705 in the conservative regime and from 0.121 to
+0.764 in the aggressive regime.
+Our contributions are:
+• A metacognitive formulation of adaptive training in
+which an ongoing machine learning training process
+constitutes the object level of an explicit monitoring–
+reasoning–control loop, with prior interventions and their
+observed consequences fed back into subsequent meta-
+level assessments.
+• A bounded-authority ’AI Training Manager’ architec-
+ture in which an LLM reasons over heterogeneous train-
+ing telemetry and intervention history, while a prede-
+fined action surface and deterministic verification con-
+strain executable control; meta-level reasoning runs
+asynchronously with object-level learning.
+• An empirical evaluation across supervised and reinforce-
+ment learning using controlled failure injection and three
+seeds per condition, including opposing multi-factor RL
+regimes, to test whether the same meta-level supervisor
+can identify and recover qualitatively different training
+states.
+Related Work
+Artificial Metacognition and Runtime Monitoring
+Metacognition is commonly characterized by a distinction
+between an object-level process and a meta-level, connected
+through monitoring and control: information about the ob-
+ject level informs meta-level assessment, while control reg-
+ulates the underlying process (Nelson and Narens 1990).
+Computational metacognition extends this organization to
+artificial systems (Cox et al. 2022), and recent work simi-
+larly emphasizes monitoring an AI system’s operation and
+using those observations to regulate subsequent behavior
+(Shakarian 2026; Laird et al. 2025). Classical architectures
+such as MIDCA also realize the meta level as a distinct com-
+ponent that monitors and regulates object-level reasoning.
+Runtime failure monitoring provides a complementary
+perspective on observing the behavior of AI systems. Prior
+work uses internal or task-relevant signals to detect failures
+in perception, trajectory prediction, and online map or tra-
+jectory generation (Antonante, Nilsen, and Carlone 2023;
+Farid et al. 2023; Advani, Hogale, and Kumar 2026). While
+these approaches primarily monitor deployed inference, we
+treat the ongoing learning process itself as the object level
+and couple monitoring with bounded corrective control over
+training.
+Adaptive Training and Dynamic Configuration
+Machine-learning training already includes many forms of
+adaptation, including learning-rate schedules, early stop-
+ping, curriculum learning, and adaptive loss weighting
+(Smith 2017; Prechelt 1998; Bengio et al. 2009; Kendall,
+Gal, and Cipolla 2018; Chen et al. 2018). Hyperparameter-
+optimization methods such as Bayesian optimization, Hy-
+perband, and Optuna typically select configurations across
+trials (Snoek, Larochelle, and Adams 2012; Li et al. 2018;
+Akiba et al. 2019), while Population-Based Training adapts
+hyperparameters during training across a population of
+learners (Jaderberg et al. 2017).
+Dynamic algorithm configuration (DAC) formulates run-
+time parameter selection as a sequential control problem in
+which a policy observes an algorithm’s state and changes its
+configuration during execution (Adriaensen et al. 2022). The
+AI Training Manager fits this broad formulation, but uses
+a pretrained LLM at decision time rather than a dedicated
+learned state-to-parameter policy. It reasons over heteroge-
+neous telemetry, the current training recipe, and intervention
+history, while a predefined action surface and deterministic
+verifier constrain executable changes. Our contribution rel-
+ative to DAC is therefore not online adaptation itself, but
+an LLM-based, inspectable, bounded-authority realization
+of dynamic training control.
+LLM-Based Optimization and Automated
+Experimentation
+LLMs have increasingly been used for optimization and
+experimentation. OPRO proposes candidate solutions from
+previous solutions and scores (Yang et al. 2024); AgentHPO
+configures and interprets successive hyperparameter trials
+(Liu, Gao, and Li 2025); and systems such as MLAgent-
+Bench and The AI Scientist automate broader experimental
+and research workflows (Huang et al. 2024; Lu et al. 2024).
+These approaches primarily operate across trials or exper-
+iments. The Training Manager instead regulates an experi-
+ment that is already running, without selecting a new exper-
+iment or rewriting the training program.
+AutoEP is the closest LLM-based analogue. It uses quan-
+titative descriptions of a running metaheuristic together
+Paradigm Specific  
+GuidanceTask DescriptionBounded Action SpaceDynamic Context
+Manager Prompt
+Stage 1: Assessment & Control Reasoning
+Deterministic Verifier: Schema validation + Recommended action bounds checkUpdated Training Recipe
+Decision History 
+Extractor
+Model weights
+Forward Pass
+Loss Calculation
+(update)
+Training Loop
+Telemetry snapshot on 
+manager invocation
+Backprop/
+Optimizer
+Static Prompt
+Structured JSON output
+Stage 2: Structured Action Compiler
+AI Training Manager
+Recipe updates + Expected Outcome
+Output
+JSON schema
+Figure 2: AI Training Manager architecture. The active training process is monitored through structured telemetry and
+dynamic run context. A two-stage manager separates meta-level assessment and control reasoning from structured action com-
+pilation; a deterministic verifier restricts execution to the predefined action surface. Verified recipe updates are applied asyn-
+chronously at admissible training boundaries, and their observed outcomes are returned through decision history.
+with LLM reasoning to adapt hyperparameters online (Xu
+et al. 2026). We similarly use a pretrained LLM for state-
+dependent online control, but the controlled process and
+evaluation setting differ. The Training Manager regulates
+machine-learning training using signals about optimization,
+generalization, task performance, and safety, and can mod-
+ify multiple training controls through a verified action inter-
+face. Our evaluation focuses on whether the same meta-level
+controller can recognize and recover qualitatively different
+training regimes, including opposing multifactor failures.
+AI Training Manager
+The AI Training Manager augments a conventional
+machine-learning training process with a distinct meta-level
+controller. As illustrated in Figure 1, the active training pro-
+cess forms the object level, telemetry provides a monitoring
+channel to the Manager, and bounded interventions by the
+Manager provide a control channel back to training. The
+object-level optimizer and learning algorithm continue to
+perform the actual parameter updates. The Manager reasons
+about the evolving training process and can modify only a
+predefined set of training controls. Subsequent outcomes are
+returned to the manager at later monitoring points, forming
+a recurrent monitoring–reasoning–control loop.
+Monitoring Context
+At each monitoring point, the Manager receives a structured
+context describing both the training problem and the current
+state of the run. This context combines three static compo-
+nents (paradigm-specific guidance, a task description, and
+the intervention surface available to the manager) with dy-
+namic context from the active training process.
+The paradigm-specific guidance provides general princi-
+ples for interpreting training behavior within the learning
+paradigm; the task description specifies the concrete objec-
+tive, success and failure criteria; and the intervention surface
+specifies which controls are available to the manager and the
+forms of modification permitted. These static components
+are fixed for a given experimental setup.
+The dynamic context includes the current training recipe,
+current performance and optimization telemetry, recent eval-
+uation history, checkpoint state, run progress, and a com-
+pact history of previous manager decisions and their sub-
+sequently observed outcomes. Before prompt construction,
+trainer state is canonicalized into a single representation
+so that duplicated or invalid measurements do not receive
+disproportionate weight. Decision history records the prior
+assessment, intended intervention, expected outcome, and
+measurements subsequently observed. This feedback makes
+the meta-level process recurrent across decision points
+rather than a sequence of independent LLM calls.
+Meta-Level Reasoning and Control
+Two-stage decision pipeline: Figure 2 shows the imple-
+mentation of the meta-level controller. We separate sub-
+stantive reasoning about the training process from the me-
+chanical generation of an executable action. Let g denote
+paradigm-specific guidance, q the task description, ct the
+dynamic monitoring context at decision point t, At the cur-
+rently available intervention surface, and S the executable
+output schema. The pipeline is
+zt = Mreason(g, q, At, ct), (1)
+ˆat = Mcompile(zt, At, S), (2)
+at = V (ˆat, At, S), (3)
+where zt contains the Stage 1 assessment and intended con-
+trol decision, ˆat is its structured representation, and V is
+the deterministic verifier. Stage 1 receives the full monitor-
+ing context and determines whether an intervention is war-
+ranted. When acting, it selects an intervention and records
+its expected consequence and the measurements that should
+be examined subsequently. A no-action decision is always
+available. Stage 2 functions as an action compiler rather than
+a second diagnostic agent. It receives the completed Stage 1
+decision, the currently available intervention surface, and the
+required output schema, but no independent training teleme-
+try or history. It is instructed to preserve the substantive de-
+cision made by Stage 1 rather than re-diagnose the run or
+choose a different intervention.
+This decomposition separates semantic reasoning from
+reliable machine-readable generation. It is a pragmatic
+implementation choice rather than a requirement of the
+metacognitive formulation. A sufficiently reliable model
+could in principle perform both functions in a single pass.
+Model configuration: We use GPT-5.4 at temperature 0.6
+for Stage 1, whose role requires reasoning over heteroge-
+neous evidence and selecting among alternative interpreta-
+tions and interventions. Stage 2 uses GPT-5.4-mini at tem-
+perature 0.1, reflecting its narrower role as a structured ac-
+tion compiler.
+Bounded intervention surface: We define an interven-
+tion surface before the training run that specifies which el-
+ements of the training process may be modified and the au-
+thority granted over each one. The exposed controls are ex-
+isting elements of the training recipe, such as optimizer or
+objective parameters appropriate to that paradigm. Learned
+model weights, model architecture, training code, and the
+task objective itself remain outside the manager’s author-
+ity. Within a paradigm, the same intervention surface is used
+across the experimental conditions being compared.
+The numerical authority granted over an exposed control
+is bounded at two distinct levels. First, each control has an
+absolute admissible range that limits the values it may take
+over the course of training. Second, each manager interven-
+tion is subject to a step bound limiting how far that control
+may move from its current value in a single decision. Thus,
+a value can lie within the global admissible range while still
+being unreachable through one intervention. This enforces
+gradual adaptation rather than permitting an arbitrarily large
+one-step recipe change. The currently available surface At
+may be narrower still because some interventions have state-
+dependent eligibility conditions.
+This separation between reasoning and executable author-
+ity reflects a deliberate separation of concerns. The LLM de-
+termines what it believes should change, while the surround-
+ing system determines what it is capable of changing and by
+how much. Bounding authority limits the consequences of
+an incorrect meta-level judgment, preserves the distinction
+between supervision and object-level learning, and makes
+interventions more reproducible and auditable. These con-
+straints are not intended as a formal safety guarantee.
+Deterministic verification: The deterministic verifier
+checks that the compiled intervention conforms to the re-
+quired schema, refers only to permitted controls or opera-
+tions, remains within the corresponding absolute parameter
+bounds, respects the permitted per-intervention step limits,
+and satisfies any applicable state-dependent eligibility con-
+straints. Invalid outputs receive one formatting retry and oth-
+erwise resolve to no action. The verifier therefore enforces
+the boundary of the manager’s executable authority; it does
+not determine whether the Stage 1 assessment is correct,
+whether the intervention is optimal, or whether an otherwise
+admissible action will improve training.
+Rollback and state-dependent recovery: In addition to
+recipe modifications, the intervention surface may contain
+discrete state-recovery operations. In the reinforcement-
+learning experiments, the manager can roll back to a previ-
+ously saved policy and optimizer checkpoint after sustained
+performance regression. Rollback restores learned and op-
+timizer state while retaining the manager’s current training
+recipe, so the recovery operation does not reinstate the con-
+figuration that may have produced the regression. Check-
+point selection, rollback eligibility, and cooldown rules are
+specified in the reinforcement-learning setup.
+Asynchronous application and feedback: Manager re-
+quests are initiated ahead of scheduled intervention bound-
+aries, allowing object-level optimization to continue while
+the manager reasons. Each request is associated with a
+bounded response window. A response received within this
+window is verified and applied at an admissible training
+boundary rather than interrupting an ongoing optimization
+step or episode. Before application, the trainer obtains its
+current state and rechecks state-dependent eligibility, ac-
+counting for the fact that the manager’s decision was formed
+using an earlier telemetry snapshot.
+After an intervention is applied, subsequent measure-
+ments and the resulting recipe are associated with the
+corresponding manager decision and returned through the
+decision-history channel at later monitoring points. The re-
+sulting monitoring → reasoning → bounded control → ob-
+servation cycle closes the metacognitive feedback loop used
+throughout both experiments.
+Experiments and Results
+We evaluate the AI Training Manager in two learning set-
+tings using deliberately induced, interpretable failure modes.
+These controlled experiments allow the manager’s diagno-
+sis, intervention selection, and subsequent training response
+to be directly inspected. Our objective is to demonstrate
+the feasibility of a common supervisory architecture across
+distinct training regimes, rather than establish comparative
+superiority over specialized adaptive training methods de-
+signed for individual failure modes.
+Figure 3: TinyStories overfitting experiment. Language-model training loss (left), validation loss (center), and auxiliary
+dialogue-classification validation loss (right) over 10,000 optimizer steps. Curves show the mean across three independent
+seeds; shaded regions indicate ±1 standard deviation. While the fixed overfit recipe continues reducing training loss at the
+expense of validation performance, manager-controlled training substantially mitigates this generalization failure.
+We first study supervised autoregressive language-model
+training on TinyStories, using a multi-objective overfitting
+stress test. We then study reinforcement learning for ran-
+domized robotic reaching under opposing multifactor stress
+regimes. Each experimental condition is run with 3 random
+seeds and results are reported as mean ± standard deviation.
+TinyStories: Multi-Objective Overfitting
+Experimental setup: We train a small GPT-2-style au-
+toregressive Transformer with six Transformer layers, six
+attention heads, embedding dimension 384, and context
+length 256. Training runs for 10,000 optimization steps us-
+ing AdamW, batch size 16 with two gradient-accumulation
+steps, gradient clipping at 1.0, and cosine learning-rate an-
+nealing from 10−3 to 10−4. Evaluation is performed every
+500 optimization steps.
+Manager requests are dispatched 100 steps before each
+scheduled evaluation (e.g., step numbers 400, 900, etc.). A
+response is considered temporally valid if it arrives within
+500 steps of its corresponding request. Valid responses are
+verified and applied at the next admissible optimization-step
+boundary, while responses arriving after this window are dis-
+carded as stale. Training continues asynchronously during
+manager inference.
+In addition to next-token prediction, we attach an auxil-
+iary binary classification head to the model whose task is
+to predict whether a story contains dialogue. The model is
+trained jointly on both the objectives:
+L = LLM + λauxLaux, (4)
+where LLM is the autoregressive language-modeling loss,
+Laux is the dialogue-classification loss, and λaux controls
+the contribution of the auxiliary task.
+We compare three conditions. The Baseline trains on
+20,000 stories using the fixed cosine learning-rate schedule,
+and λaux = 0.1. The Overfit condition deliberately makes
+generalization more difficult by reducing the training set to
+2,000 stories while retaining the same initially unregular-
+ized recipe and auxiliary objective. Its recipe remains fixed
+throughout training. The Overfit + Manager condition be-
+gins from the identical overfit configuration, but exposes
+learning rate, dropout, weight decay, and λaux to the Train-
+ing Manager.
+Generalization recovery: The manager strengthens regu-
+larization, increasing dropout to 0.20 and weight decay to
+0.0293, while adjusting the learning-rate trajectory to values
+as low as 7.43 × 10−5 (Table 1).
+Figure 3 shows a clear separation between optimization
+of the training objective and generalization in the Over-
+fit condition. Its final language-model training loss falls to
+0.118 ± 0.064, substantially below both the Baseline and
+Overfit + Manager . This does not translate into better vali-
+dation performance. Instead, Overfit validation loss initially
+improves and then rises sharply, reaching 1.971 ± 0.331 at
+the end of training. Overfit + Manager has a final validation
+loss of 0.900 ± 0.096, a 54.3% reduction relative to Over-
+fit. The Baseline finishes at 0.663 ± 0.095. Thus, manager
+control does not fully eliminate the generalization disadvan-
+tage associated with the much smaller 2,000-story training
+set, but it prevents most of the late-run validation collapse.
+A conventional early-stopping rule could also have miti-
+gated this deliberately induced failure by selecting an earlier
+checkpoint. The purpose of this experiment, however, is not
+to demonstrate superiority over early stopping, but to pro-
+vide an interpretable test of whether a general supervisory
+architecture can recognize deteriorating generalization and
+adapt multiple training controls while learning continues.
+Multi-objective regulation: The auxiliary dialogue-
+classification task provides a distinct signal from the
+primary language-modeling objective. As shown in Fig. 3,
+auxiliary validation loss becomes small early in train-
+ing and remains low even as language-model validation
+performance deteriorates.
+The manager responds by reducing λaux, decreasing the
+auxiliary objective’s contribution to the joint training loss
+(Table 1). This demonstrates objective-specific regulation:
+the manager adjusts the relative emphasis of an already well-
+Table 1: TinyStories manager-controlled parameters.
+Baseline and Overfit use the same training recipe, differ-
+ing only in training-set size (20k versus 2k stories). Over-
+fit + Manager starts from the same configuration as Overfit
+and adaptively modifies the exposed controls. Arrows indi-
+cate changes from the initial value to the observed extremum
+across the three manager-controlled runs.
+Parameter Baseline / Overfit Overfit + Manager
+Learning rate 10−3 → 10−4 10−3 → 7.43 × 10−5
+Weight decay 0 0 → 0.0293
+Dropout 0 0 → 0.20
+λaux 0.1 0.1 → 0.00419
+performing secondary task while continuing to address gen-
+eralization failure in the primary objective.
+Manager decisions and Prospective Outcome Agree-
+ment: Before each intervention, the manager records an
+expected consequence and evaluation horizon. A determin-
+istic audit script subsequently compares observed teleme-
+try against the pre-intervention reference over the speci-
+fied horizon. Each expectation is assessed along two dimen-
+sions: whether the predicted control mechanism occurred
+and whether the subsequent task-performance trajectory was
+supported. An outcome is classified as fully observed when
+both criteria are satisfied, partially observed when exactly
+one is satisfied, and not observed when neither is satisfied.
+Across the three Overfit + Manager runs, the manager
+was issued 57 requests, resulting in 9 applied interventions
+and 46 no-action decisions. 2 had an invalid-response result-
+ing in a no-action fallback. Of 9 assessable prospective ex-
+pectations, 5 were fully observed, 3 were partially observed,
+and 1 was not observed. None of the manager responses
+were stale.
+Taken together, the TinyStories experiment provides an
+interpretable test of the complete monitoring–reasoning–
+control loop. The manager observes a primary objective de-
+veloping a generalization failure while a secondary objec-
+tive is already largely solved and responds by modifying
+several elements of the exposed training recipe. The exper-
+iment does not establish superiority to a handcrafted con-
+troller designed specifically for this failure; rather, it demon-
+strates that the common manager architecture can infer the
+evolving regime from telemetry and substantially limit the
+resulting generalization collapse.
+Reinforcement Learning: Robotic Reaching
+Environment and Training Setup: We next evaluate the
+AI Training Manager in a continuous-control reinforcement
+learning problem where qualitatively different training fail-
+ures require different, and in some cases opposing, interven-
+tions. The task is planar robotic reaching with a two-link
+articulated arm. At the beginning of every episode, the ini-
+tial joint configuration, target position, circular-obstacle po-
+sition, and obstacle radius are randomized subject to fea-
+sibility constraints. The policy observes a 14-dimensional
+state containing sine and cosine of both joint angles, target
+and obstacle geometry, obstacle radius, end-effector posi-
+tion, the vector from the end effector to the target, and cur-
+rent obstacle clearance. Actions are two continuous joint-
+velocity commands An episode terminates when the target
+is reached safely, a collision occurs, or 120 simulation steps
+have elapsed. Success is defined as reaching the target with-
+out collision. The reward combines distance progress, a safe-
+success bonus, a collision penalty, and fixed movement and
+clearance penalties. Importantly, changes to reward coeffi-
+cients alter only the training signal; the definitions of success
+and collision used for evaluation remain unchanged.
+We train using PPO with two-layer actor and critic MLPs
+with 128 hidden units per layer and tanh activations. The
+Gaussian actor maintains a learned log standard deviation.
+Training proceeds for 106 environment interactions. Each
+seed run used an independently initialized manager with
+separate telemetry, checkpoints, and intervention history; no
+manager decisions or histories were shared across runs. We
+evaluate the learned policy using deterministic safe success,
+collision rate, and final distance to goal. During training,
+the manager received diagnostic evaluations comprising 80
+episodes per difficulty (easy, medium, and hard) in both de-
+terministic and stochastic modes. Final held-out evaluation
+used disjoint random seeds and 240 episodes per difficulty.
+These final evaluations were not available to the manager or
+used for training-time decisions or checkpoint selection.
+Manager requests are dispatched 5 PPO updates before
+each scheduled intervention boundary (e.g., update 15 for an
+intended boundary at update 20). A response is considered
+temporally valid if it arrives within 10 PPO updates of its
+corresponding request. Valid responses are verified against
+the current trainer state and applied at the next admissible
+update boundary. Responses arriving after this window are
+discarded as stale. PPO training continues asynchronously
+without waiting for manager responses.
+Code and reproducibility: The AI Training Manager im-
+plementation, manager prompts, action verification, and re-
+production instructions are available at https://github.com/
+NikAdvani16/AI-Training-Manager.
+Controlled stress regimes: We construct two deliberately
+opposing multi-factor stress conditions around a healthy
+PPO reference recipe. The stress conditions jointly perturb
+exploration, reward shaping, and policy-update dynamics
+rather than changing a single hyperparameter in isolation.
+The aggressive regime jointly increases policy update mag-
+nitude and exploration pressure while weakening collision
+aversion and strengthening progress incentives. The conser-
+vative regime instead restricts policy updates, suppresses ex-
+ploration, increases collision penalties, and weakens goal-
+directed incentives. These configurations are intended as
+stress tests of meta-level regulation rather than causal ab-
+lations of individual hyperparameters. The same manager
+instructions, model configuration, action surface, and deci-
+sion procedure are used in both regimes; only the observed
+telemetry and intervention history differ. The parameters
+chosen for these can be found in Table 2.
+Figure 4: Recovery from opposing reinforcement-learning stress regimes. Deterministic safe success (left), collision rate
+(center), and final distance to goal (right) over 106 environment interactions. Curves show the mean across three independent
+seeds and shaded regions denote ±1 standard deviation. The fixed aggressive recipe becomes collision dominated, whereas
+the fixed conservative recipe learns the reaching task slowly and incompletely. The Manager recovers both regimes: it sup-
+presses unsafe behavior in the aggressive condition while restoring task progress in the conservative condition. Curves represent
+training-time diagnostic evaluations; final held-out performance is reported separately.
+Recovery under opposing failures: Figure 4 shows that
+the two stress recipes produce qualitatively different fail-
+ure signatures. The fixed aggressive policy initially makes
+progress but rapidly enters a collision-dominated regime:
+collision rate rises above 0.8 and remains high, determin-
+istic safe success stays near 0.1, and final distance to goal
+plateaus well above the healthy baseline. In contrast, the
+conservative condition maintains a low collision rate but
+learns much more slowly; its safe success remains substan-
+tially below the healthy baseline and its distance-to-goal tra-
+jectory shows that avoiding collisions alone does not consti-
+tute successful task learning.
+The Manager recovers useful learning in both cases de-
+spite receiving the same static instructions and control au-
+thority. In the aggressive condition, manager control re-
+verses the collision-dominated trajectory. Collision rate falls
+throughout training while safe success and goal-reaching
+performance improve. In the conservative condition, man-
+ager control restores task progress while retaining the low-
+collision behavior of the original regime. On the final held-
+out evaluation, deterministic safe success increases from
+0.121 ± 0.019 to 0.764 ± 0.037 in the aggressive regime
+and from 0.413 ± 0.036 to 0.705 ± 0.021 in the conservative
+regime, compared with 0.695 ± 0.037 for the healthy base-
+line. Over the complete training trajectory, the manager re-
+duces collision-rate AUC by 67.5% in the aggressive regime
+and more than doubles deterministic safe-success AUC in
+the conservative regime.
+Different interventions for opposing failure modes: The
+recovery is not produced by simply restoring both runs to
+the healthy recipe. Table 2 summarizes the parameter values
+reached under manager control. In the aggressive regime,
+the manager sharply reduces actor learning rate and entropy
+pressure, increases the collision penalty, and partially tight-
+ens the KL constraint, while retaining several other aggres-
+sive settings. In the conservative regime, it instead increases
+policy-update capacity and the safe-success incentive while
+preserving strong collision aversion. Notably, entropy is
+not simply increased in the conservative condition. Thus,
+the two regimes elicit distinct multi-axis control strategies
+rather than symmetric movement toward a predefined base-
+line recipe.
+Manager decisions and Prospective Outcome Agree-
+ment: Using the deterministic audit procedure described
+in the TinyStories experiment, we assess whether the man-
+ager’s prospective expectations are supported by subsequent
+telemetry. Across the six manager-controlled RL runs, 144
+manager requests produced 86 applied interventions, and
+58 no-action decisions. No requests produced a terminal
+invalid-response fallback. Of 86 assessable prospective ex-
+pectations, 64 (74.4%) were fully observed, 21 (24.4%)
+were partially observed, and 1 (1.2%) was not observed.
+None of the manager responses were stale. Because a sin-
+gle manager decision may change multiple controls whose
+expected effects are evaluated against the same subsequent
+trajectory, these observations are not statistically indepen-
+dent; we report them as a descriptive measure of prospective
+outcome agreement rather than prediction accuracy or cali-
+bration. Checkpoint rollback was also available through the
+same bounded action surface. It was invoked only once.
+Intervention-history ablation. To probe the role of inter-
+vention history, we ran an additional aggressive-regime ex-
+periment in which the Manager received the current teleme-
+try and training recipe but not previous intervention deci-
+sions, expected outcomes, or their observed consequences.
+This history-ablated variant retained the same instructions
+and action surface.
+Across 24 decisions, the history-ablated Manager inter-
+vened at every opportunity. By comparison, across the three
+standard Manager runs in the aggressive regime, the Man-
+ager averaged 14 interventions and 10 no action deci-
+sions per run. Without intervention history, the Manager re-
+Table 2: Training recipe control in reinforcement learning. The baseline recipe and initial stress configurations are fixed.
+Ranges denote the values observed after AI Training Manager interventions across the manager-controlled runs.
+Parameter Baseline Aggressive Aggressive + Manager Conservative Conservative + Manager
+Actor learning rate 3×10−4 3×10−3 1.88×10−4–9.49×10−4 3×10−5 2.15×10−4–9.35×10−4
+Critic learning rate 1×10−3 3×10−3 3×10−3 1×10−3 1×10−3–1.5×10−3
+Entropy coefficient 0.01 0.08 0.00141–0.005 0.001 0.00025–0.001
+PPO clip coefficient 0.20 0.30 0.25–0.30 0.10 0.10–0.12
+PPO update epochs 6 8 8 3 3
+Target KL 0.03 0.10 0.05–0.10 0.01 0.02–0.05
+Collision penalty 5 1 10 25 25–35
+Safe-success bonus 5 10 10 2.5 3–5
+Progress-reward scale 3 5 5 1.5 1.5
+peatedly reduced entropy and increased the collision penalty
+before the effects of earlier changes could be evaluated. The
+single history-ablated run achieved a final held-out deter-
+ministic safe success of 0.656, compared with 0.764 ± 0.037
+for the Manager across three seeds.
+The ablation complements the opposing-regime experi-
+ments by probing a different aspect of the closed loop. The
+opposing stress regimes show that current telemetry can
+elicit qualitatively different control strategies under identi-
+cal Manager instructions, while the history ablation suggests
+that feedback about previous interventions helps moderate
+subsequent control rather than repeatedly acting on the cur-
+rent state alone. Taken together, these results provide ev-
+idence for both state-dependent monitoring and feedback-
+informed control within the proposed metacognitive loop.
+Discussion and Limitations
+Across supervised and reinforcement learning, the AI Train-
+ing Manager mitigated deliberately induced failures through
+bounded, state-dependent interventions. Under opposing RL
+stress regimes, identical manager instructions elicited dis-
+tinct corrective strategies, restoring final safe-success per-
+formance to levels comparable to the healthy reference.
+When is a general reasoner useful? When a failure
+mode, its diagnostic statistic, and its corrective response
+are known in advance, a handcrafted controller is simpler,
+cheaper, and likely more reliable than an LLM. The mo-
+tivation for a general meta-level reasoner arises when sev-
+eral plausible failure hypotheses interact across heteroge-
+neous telemetry and overlapping controls, making it increas-
+ingly cumbersome to specify a separate detector, repair pol-
+icy, and arbitration rule for every possible regime. We hy-
+pothesize that the potential advantage of general meta-level
+reasoning may therefore be greatest in long-running, multi-
+objective training workloads where many signals and con-
+trollable quantities evolve simultaneously. Examples include
+mixture-of-experts language models with multiple losses,
+and large embodied systems such as end-to-end driving.
+Limitations: The present experiments are controlled,
+small-scale demonstrations rather than large-scale deploy-
+ments. We evaluate two learning paradigms with three seeds
+per condition, and the failure modes are deliberately con-
+structed stress regimes chosen to make the resulting mon-
+itoring, intervention, and recovery behavior interpretable.
+They therefore do not characterize the distribution of nat-
+urally occurring failures in large training runs. We also do
+not compare against an exhaustive handcrafted controller or
+a separately trained DAC policy. The experiments therefore
+establish that the proposed architecture can perform state-
+dependent recovery, not that an LLM reasoner is always
+preferable to specialized control.
+The manager’s flexibility is also conditional on the action
+surface supplied by the experimenter: it can select among
+and parameterize permitted interventions, but cannot recover
+from a failure whose necessary corrective mechanism is ab-
+sent from that surface.
+More importantly, the experiments do not yet test the
+regime in which we hypothesize that a general reasoner will
+be most valuable: training processes with substantially more
+objectives, telemetry channels, interacting failure modes,
+and available controls. Evaluating the architecture on such
+workloads is the principal next step.
+Conclusion
+We presented the AI Training Manager, a bounded LLM-
+based metacognitive monitoring-and-control layer for active
+machine-learning training. The manager observes structured
+evidence from an ongoing run, forms an explicit meta-level
+assessment, selects interventions through a constrained ac-
+tion surface, and incorporates their observed consequences
+into subsequent decisions. Across supervised learning on
+TinyStories and robotic reinforcement learning, the same ar-
+chitecture recovered deliberately induced training failures
+requiring qualitatively different control strategies. In rein-
+forcement learning, identical manager instructions produced
+distinct multi-axis interventions under opposing multifac-
+tor stress regimes, while the manager’s prospective expected
+outcomes were generally reflected in subsequent telemetry.
+These results provide initial evidence that bounded LLM
+reasoning can serve as a practical meta-level supervisory
+mechanism when useful intervention depends on interpret-
+ing the evolving state of the learning process rather than ap-
+plying a single predefined feedback rule.
+References
+Adriaensen, S.; Biedenkapp, A.; Shala, G.; Awad, N.; Eimer,
+T.; Lindauer, M.; and Hutter, F. 2022. Automated Dynamic
+Algorithm Configuration. Journal of Artificial Intelligence
+Research, 75: 1633–1699.
+Advani, N. K.; Hogale, V. S.; and Kumar, S. 2026. Au-
+diting Latent-Space Monitors for Autonomous Driving.
+arXiv:2609.30557.
+Akiba, T.; Sano, S.; Yanase, T.; Ohta, T.; and Koyama, M.
+2019. Optuna: A Next-Generation Hyperparameter Opti-
+mization Framework. In Proceedings of the 25th ACM
+SIGKDD International Conference on Knowledge Discov-
+ery & Data Mining, 2623–2631.
+Antonante, P.; Nilsen, H. G.; and Carlone, L. 2023. Monitor-
+ing of Perception Systems: Deterministic, Probabilistic, and
+Learning-Based Fault Detection and Identification. Artificial
+Intelligence, 325: 103998.
+Bengio, Y.; Louradour, J.; Collobert, R.; and Weston, J.
+2009. Curriculum Learning. In Proceedings of the 26th An-
+nual International Conference on Machine Learning, 41–48.
+ACM.
+Chen, Z.; Badrinarayanan, V.; Lee, C.-Y.; and Rabinovich,
+A. 2018. GradNorm: Gradient Normalization for Adap-
+tive Loss Balancing in Deep Multitask Networks. In Pro-
+ceedings of the 35th International Conference on Machine
+Learning, volume 80 of Proceedings of Machine Learning
+Research, 794–803. PMLR.
+Cox, M. T.; Mohammad, Z.; Kondrakunta, S.; Gogineni,
+V. R.; Dannenhauer, D.; and Larue, O. 2022. Computational
+Metacognition. arXiv preprint arXiv:2201.12885.
+Eldan, R.; and Li, Y. 2023. TinyStories: How Small Can
+Language Models Be and Still Speak Coherent English?
+arXiv preprint arXiv:2305.07759.
+Farid, A.; Veer, S.; Ivanovic, B.; Leung, K.; and Pavone, M.
+2023. Task-Relevant Failure Detection for Trajectory Pre-
+dictors in Autonomous Vehicles. In Proceedings of the 6th
+Conference on Robot Learning, volume 205 of Proceedings
+of Machine Learning Research, 1959–1969. PMLR.
+Huang, Q.; Vora, J.; Liang, P.; and Leskovec, J. 2024.
+MLAgentBench: Evaluating Language Agents on Machine
+Learning Experimentation. In Proceedings of the 41st Inter-
+national Conference on Machine Learning, volume 235 of
+Proceedings of Machine Learning Research, 20271–20309.
+PMLR.
+Jaderberg, M.; Dalibard, V.; Osindero, S.; Czarnecki, W. M.;
+Donahue, J.; Razavi, A.; Vinyals, O.; Green, T.; Dunning,
+I.; Simonyan, K.; Fernando, C.; and Kavukcuoglu, K. 2017.
+Population Based Training of Neural Networks. arXiv
+preprint arXiv:1711.09846.
+Kendall, A.; Gal, Y.; and Cipolla, R. 2018. Multi-Task
+Learning Using Uncertainty to Weigh Losses for Scene Ge-
+ometry and Semantics. In Proceedings of the IEEE Con-
+ference on Computer Vision and Pattern Recognition, 7482–
+7491.
+Laird, J. E.; Lebiere, C.; Rosenbloom, P. S.; Stocco, A.;
+and Wray, R. E. 2025. A Proposal to Extend the Com-
+mon Model of Cognition with Metacognition. arXiv preprint
+arXiv:2506.07807.
+Li, L.; Jamieson, K.; DeSalvo, G.; Rostamizadeh, A.; and
+Talwalkar, A. 2018. Hyperband: A Novel Bandit-Based Ap-
+proach to Hyperparameter Optimization. Journal of Ma-
+chine Learning Research, 18(185): 1–52.
+Liu, S.; Gao, C.; and Li, Y. 2025. AgentHPO: Large Lan-
+guage Model Agent for Hyper-Parameter Optimization. In
+Conference on Parsimony and Learning, volume 280 of
+Proceedings of Machine Learning Research, 1146–1169.
+PMLR.
+Lu, C.; Lu, C.; Lange, R. T.; Foerster, J.; Clune, J.; and
+Ha, D. 2024. The AI Scientist: Towards Fully Auto-
+mated Open-Ended Scientific Discovery. arXiv preprint
+arXiv:2408.06292.
+Nelson, T. O.; and Narens, L. 1990. Metamemory: A Theo-
+retical Framework and New Findings. In Bower, G. H., ed.,
+Psychology of Learning and Motivation, volume 26, 125–
+173. Academic Press.
+Prechelt, L. 1998. Early Stopping—But When? In Orr,
+G. B.; and M¨uller, K.-R., eds., Neural Networks: Tricks of
+the Trade, volume 1524 of Lecture Notes in Computer Sci-
+ence, 55–69. Springer.
+Shakarian, P. 2026. Toward Artificial Metacognition. In Pro-
+ceedings of the AAAI Conference on Artificial Intelligence,
+volume 40, 41000–41005.
+Smith, L. N. 2017. Cyclical Learning Rates for Training
+Neural Networks. In 2017 IEEE Winter Conference on Ap-
+plications of Computer Vision, 464–472.
+Snoek, J.; Larochelle, H.; and Adams, R. P. 2012. Practical
+Bayesian Optimization of Machine Learning Algorithms. In
+Advances in Neural Information Processing Systems, vol-
+ume 25, 2951–2959.
+Xu, Z.; Zhang, Y.; Bao, W.; Wang, H.; Chen, M.; Ye, H.;
+Jiang, W.; Yan, H.; and Wang, J. 2026. AutoEP: LLMs-
+Driven Automation of Hyperparameter Evolution for Meta-
+heuristic Algorithms. In The Fourteenth International Con-
+ference on Learning Representations.
+Yang, C.; Wang, X.; Lu, Y.; Liu, H.; Le, Q. V.; Zhou, D.; and
+Chen, X. 2024. Large Language Models as Optimizers. In
+International Conference on Learning Representations.

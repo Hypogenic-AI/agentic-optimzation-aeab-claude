@@ -1,0 +1,22 @@
+{"family": "sgd", "lr": 0.03, "val_em": 0.4266666666666667, "final_val_loss": 0.5748, "seconds": 259.4}
+{"family": "sgd", "lr": 0.1, "val_em": 0.3, "final_val_loss": 0.6806, "seconds": 257.6}
+{"family": "sgd", "lr": 0.3, "val_em": 0.0, "final_val_loss": 4.5693, "seconds": 257.4}
+{"family": "sgd", "lr": 0.01, "val_em": 0.5533333333333333, "final_val_loss": 0.5402, "seconds": 258.1}
+{"family": "sgd", "lr": 0.0033333333333333335, "val_em": 0.51, "final_val_loss": 0.5376, "seconds": 258.2}
+{"family": "adamw", "lr": 3e-06, "val_em": 0.5166666666666667, "final_val_loss": 0.5285, "seconds": 270.7}
+{"family": "adamw", "lr": 1e-05, "val_em": 0.48333333333333334, "final_val_loss": 0.5282, "seconds": 269.9}
+{"family": "sgd", "complete": true}
+{"family": "lion", "lr": 3e-07, "val_em": 0.5333333333333333, "final_val_loss": 0.5411, "seconds": 187.3}
+{"family": "adamw", "lr": 3e-05, "val_em": 0.44333333333333336, "final_val_loss": 0.5661, "seconds": 274.9}
+{"family": "lion", "lr": 1e-06, "val_em": 0.5033333333333333, "final_val_loss": 0.5312, "seconds": 182.1}
+{"family": "adamw", "lr": 1e-06, "val_em": 0.5266666666666666, "final_val_loss": 0.5429, "seconds": 274.0}
+{"family": "muon", "lr": 3e-06, "val_em": 0.5633333333333334, "final_val_loss": 0.5325, "seconds": 197.8}
+{"family": "lion", "lr": 3e-06, "val_em": 0.45666666666666667, "final_val_loss": 0.5517, "seconds": 182.4}
+{"family": "muon", "lr": 1e-05, "val_em": 0.5433333333333333, "final_val_loss": 0.5223, "seconds": 195.7}
+{"family": "adamw", "lr": 3.333333333333333e-07, "val_em": 0.5, "final_val_loss": 0.5578, "seconds": 272.6}
+{"family": "adamw", "complete": true}
+{"family": "lion", "lr": 1e-07, "val_em": 0.4866666666666667, "final_val_loss": 0.5641, "seconds": 182.2}
+{"family": "lion", "complete": true}
+{"family": "muon", "lr": 3e-05, "val_em": 0.47, "final_val_loss": 0.5473, "seconds": 195.9}
+{"family": "muon", "lr": 1e-06, "val_em": 0.49, "final_val_loss": 0.5553, "seconds": 195.6}
+{"family": "muon", "complete": true}

@@ -1,0 +1,23 @@
+===  LLM agent hyperparameter optimization during training
+ERR 429
+===  language model adjusts learning rate online from training curves
+- | 2024 | c=1 | Hop, skip, jump to Convergence: Dynamics of Learning Rate Transitions for Improved Training of Large Language Models
+- | 2024 | c=15 | Enhancing E-Commerce Query Rewriting: A Large Language Model Approach with Domain-Specific Pre-Training and Reinforcement Learning
+- | 2024 | c=0 | Learning Rate Decay Scheduler Using the Loss Operator as Generalization
+2411.02337 | 2024 | c=319 | WebRL: Training LLM Web Agents via Self-Evolving Online Curriculum Reinforcement Learning
+2410.04103 | 2024 | c=3 | A Learning Rate Path Switching Training Paradigm for Version Updates of Large Language Models
+2502.16178 | 2025 | c=39 | TutorUp: What If Your Students Were Simulated? Training Tutors to Address Engagement Challenges in Online Learning
+2505.16315 | 2025 | c=25 | Incentivizing Dual Process Thinking for Efficient Large Language Model Reasoning
+2609.34681 | 2026 | c=0 | SOLAR: A State-Driven Online Learning Rate Scheduler for LLM Pretraining
+- | 2026 | c=6 | Cooperative Control Framework for Dual-Arm Robot Enhanced by Vision Language Model and Reinforcement Learning
+- | 2026 | c=0 | GraphLLM4CTR: Large Language Model-enhanced Graph Neural Networks for Click-through Rate Prediction in Recommender Systems
+- | 2026 | c=1 | OLSchedLM: Leveraging Language Model for Economically-Driven and Curve-Aware Microgrid Online Scheduling Optimization
+- | 2026 | c=0 | A Deep Reinforcement Learning Method for Distribution Network Voltage Optimization Guided by Large Language Model
+===  dynamic optimizer switching during deep learning training
+ERR 429
+===  learning to learn by gradient descent by gradient descent
+ERR 429
+===  LLM agent monitoring neural network training dynamics interventions
+ERR 429
+===  optimizer benchmark fine-tuning language models AdamW Muon Lion SFT
+ERR 429

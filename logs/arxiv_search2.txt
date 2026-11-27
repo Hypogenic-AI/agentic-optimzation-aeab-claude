@@ -1,0 +1,75 @@
+===  abs:"language model" AND abs:"learning rate" AND abs:"during training" AND abs:"agent" AND abs:"adjust"
+===  all:"LLM" AND all:"training monitoring" AND all:"intervene" AND all:"hyperparameters"
+===  abs:"LLM" AND abs:"optimizer selection" 
+2404.18239v4 | 2024 | SOUL: Unlocking the Power of Second-Order Optimization for LLM Unlearning
+2502.15685v1 | 2024 | Active Large Language Model-based Knowledge Distillation for Session-based Recommendation
+2607.18081v1 | 2026 | SelectInfer: Selective Neuron Loading and Computation for On-Device LLMs
+2403.06434v1 | 2024 | BoostER: Leveraging Large Language Models for Enhancing Entity Resolution
+2502.04644v2 | 2025 | Agentic Reasoning: A Streamlined Framework for Enhancing LLM Reasoning with Agentic Tools
+2505.01449v1 | 2025 | COSMOS: Predictable and Cost-Effective Adaptation of LLMs
+2609.08071v1 | 2026 | Automated Design of Inventory Policy with Large Language Models: An Exploratory Study
+2504.06659v2 | 2025 | Leveraging Machine Unlearning for Cost-Efficient Preference Alignment
+2409.08692v1 | 2024 | B4: Towards Optimal Assessment of Plausible Code Solutions with Plausible Tests
+2309.14763v1 | 2023 | ConPET: Continual Parameter-Efficient Tuning for Large Language Models
+2509.25243v1 | 2025 | Reinforcement Learning-Guided Chain-of-Draft for Token-Efficient Code Generation
+2408.02103v1 | 2024 | Effective Demonstration Annotation for In-Context Learning via Language Model-Based Determinantal Point Process
+===  abs:"LLM-driven" AND abs:"hyperparameter" AND abs:"online" AND abs:"training"
+2602.10226v3 | 2026 | Self-Evolving Recommendation System: End-To-End Autonomous Model Optimization With LLM Agents
+===  ti:"symbolic discovery of optimization algorithms"
+2302.06675v4 | 2023 | Symbolic Discovery of Optimization Algorithms
+===  ti:"discovering" AND ti:"optimization algorithms" AND abs:"LLM"
+2406.08414v3 | 2024 | Discovering Preference Optimization Algorithms with and for Large Language Models
+===  ti:"AgentHPO"
+===  ti:"learning rate" AND ti:"LLM" AND ti:"agent"
+===  ti:"Muon is scalable"
+2502.16982v1 | 2025 | Muon is Scalable for LLM Training
+===  ti:"SOAP" AND ti:"Shampoo"
+2409.11321v2 | 2024 | SOAP: Improving and Stabilizing Shampoo using Adam
+2509.03378v10 | 2025 | Understanding and Improving Shampoo and SOAP via Kullback-Leibler Minimization
+2605.26327v1 | 2026 | Reparametrizing Shampoo and SOAP for Subspace Basis Updates and BFloat16 Storage
+===  ti:"fantastic pretraining optimizers"
+2509.02046v3 | 2025 | Fantastic Pretraining Optimizers and Where to Find Them
+2606.16899v2 | 2026 | Fantastic Pretraining Optimizers and Where to Find Them II: Hyperball Optimization
+===  abs:"optimizer" AND abs:"fine-tuning" AND abs:"benchmark" AND ti:"optimizers" AND abs:"LLM"
+2508.17901v1 | 2025 | Riemannian Optimization for LoRA on the Stiefel Manifold
+2405.17931v1 | 2024 | Online Merging Optimizers for Boosting Rewards and Mitigating Tax in Alignment
+2605.09176v1 | 2026 | Navigating LLM Valley: From AdamW to Memory-Efficient and Matrix-Based Optimizers
+2509.23106v3 | 2025 | Effective Quantization of Muon Optimizer States
+2508.01764v2 | 2025 | A Trainable Optimizer
+2408.10613v3 | 2024 | Task-level Distributionally Robust Optimization for Large Language Model-based Dense Retrieval
+2411.00039v1 | 2024 | Linear Chain Transformation: Expanding Optimization Dynamics for Fine-Tuning Large Language Models
+2402.11592v3 | 2024 | Revisiting Zeroth-Order Optimization for Memory-Efficient LLM Fine-Tuning: A Benchmark
+2501.09798v2 | 2025 | Fun-tuning: Characterizing the Vulnerability of Proprietary LLMs to Optimization-based Prompt Injection Attacks via the Fine-Tuning Interface
+2503.12434v2 | 2025 | A Survey on the Optimization of Large Language Model-based Agents
+2602.13659v1 | 2026 | Zero-Order Optimization for LLM Fine-Tuning via Learnable Direction Sampling
+2601.09865v2 | 2026 | Advancing Model Refinement: Muon-Optimized Distillation and Quantization for LLM Deployment
+===  ti:"MLE-bench"
+2410.07095v6 | 2024 | MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering
+2507.02554v2 | 2025 | AI Research Agents for Machine Learning: Search, Exploration, and Generalization in MLE-bench
+===  ti:"AI Scientist" 
+2603.28589v1 | 2026 | Towards a Medical AI Scientist
+2510.23045v5 | 2025 | A Survey of AI Scientists
+2405.13352v1 | 2024 | "Turing Tests" For An AI Scientist
+2606.29981v1 | 2026 | Hephaestus: Toward a Cybersecurity AI Scientist
+2611.21765v1 | 2026 | AI Scientist Discovered Robust Quantum Control
+2511.02824v2 | 2025 | Kosmos: An AI Scientist for Autonomous Discovery
+2608.14407v1 | 2026 | The Past and Future of AI Scientists
+2609.09203v1 | 2026 | OpenDiscoveryTrace: Process Traces for Evaluating AI Scientist Workflows
+2610.00980v1 | 2026 | Can AI Scientists Coordinate at Runtime?
+2504.02822v1 | 2025 | Do Two AI Scientists Agree?
+2608.13331v1 | 2026 | Training AI Scientists to Replicate Research
+2606.28756v2 | 2026 | AICID: Unique Identifiers for AI Scientists
+===  ti:"Lion" AND ti:"optimizer"
+2604.14587v1 | 2026 | CLion: Efficient Cautious Lion Optimizer with Enhanced Generalization
+2508.12327v1 | 2025 | Convergence Analysis of the Lion Optimizer in Centralized and Distributed Settings
+2310.05898v7 | 2023 | Lion Secretly Solves Constrained Optimization: As Lyapunov Predicts
+2609.23052v1 | 2026 | DA-Lion: Efficient Neural Video Representation via Direction-Aware Optimization
+2103.08533v2 | 2021 | Lasry-Lions Envelopes and Nonconvex Optimization: A Homotopy Approach
+2407.06542v2 | 2024 | LIONs: An Empirically Optimized Approach to Align Language Models
+1811.07787v3 | 2018 | Squared quadratic Wasserstein distance : optimal couplings and Lions differentiability
+2506.18297v1 | 2025 | Comparative Analysis of Lion and AdamW Optimizers for Cross-Encoder Reranking with MiniLM, GTE, and ModernBERT
+1912.05934v1 | 2019 | Lion Algorithm- Optimized Long Short-Term Memory Network for Groundwater Level Forecasting in Udupi District, India
+2506.04192v4 | 2025 | Lions and Muons: Optimization via Stochastic Frank-Wolfe under Heavy-Tailed Noise
+2406.00114v2 | 2024 | Dynamic Multi-Objective Lion Swarm Optimization with Multi-strategy Fusion: An application in 6R robot trajectory planning
+2301.07949v2 | 2023 | Existence and optimal regularity theory for weak solutions of free transmission problems of quasilinear type via Leray-Lions method
+===  abs:"switch" AND abs:"optimizer" AND abs:"mid-training"

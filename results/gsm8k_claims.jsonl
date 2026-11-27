@@ -1,0 +1,20 @@
+{"method": "base", "seed": -1, "job": "2340752"}
+{"method": "adamw", "seed": 0, "job": "2340754", "time": 1795670076.172424}
+{"method": "sgd", "seed": 0, "job": "2340752", "time": 1795670278.0569189}
+{"method": "lion", "seed": 0, "job": "2340754", "time": 1795670373.858572}
+{"method": "muon", "seed": 0, "job": "2340753", "time": 1795670585.3922334}
+{"method": "adamw", "seed": 1, "job": "2340754", "time": 1795670677.17972}
+{"method": "sgd", "seed": 1, "job": "2340754", "time": 1795670976.0450268}
+{"method": "lion", "seed": 1, "job": "2340753", "time": 1795670978.3172684}
+{"method": "muon", "seed": 1, "job": "2340754", "time": 1795671285.1528845}
+{"method": "adamw", "seed": 2, "job": "2340753", "time": 1795671324.9511938}
+{"method": "sgd", "seed": 2, "job": "2340754", "time": 1795671645.7825081}
+{"method": "lion", "seed": 2, "job": "2340753", "time": 1795671688.844352}
+{"method": "muon", "seed": 2, "job": "2340754", "time": 1795671954.9742873}
+{"method": "control_random_switch", "seed": 0, "job": "2340753", "time": 1795672027.7114615}
+{"method": "control_random_switch", "seed": 1, "job": "2340752", "time": 1795672029.7800548}
+{"method": "control_snapshot_select", "seed": 0, "job": "2340877", "time": 1795678232.8125532}
+{"method": "control_snapshot_select", "seed": 1, "job": "2340875", "time": 1795678509.8273156}
+{"method": "agentic", "seed": 0, "job": "2340902", "time": 1795680749.0911744}
+{"method": "agentic", "seed": 1, "job": "2340903", "time": 1795680931.531969}
+{"method": "agentic", "seed": 2, "job": "2340903", "time": 1795681406.9007938}

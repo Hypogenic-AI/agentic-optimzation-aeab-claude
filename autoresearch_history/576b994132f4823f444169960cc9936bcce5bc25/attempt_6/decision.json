@@ -1,0 +1,47 @@
+{
+  "parent_node_id": "576b994132f4823f444169960cc9936bcce5bc25",
+  "parent_sha": "576b994132f4823f444169960cc9936bcce5bc25",
+  "child_node_id": "b32d00716c33c1e2c6feaaa1e51f027fb78fe51a",
+  "child_sha": "b32d00716c33c1e2c6feaaa1e51f027fb78fe51a",
+  "accepted": false,
+  "reason": "AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest.",
+  "parent_score_summary": {
+    "valid": true,
+    "source": "parent",
+    "properties": {
+      "cifar10_agentic_test_accuracy": {
+        "value": 0.93398,
+        "target": 0.935,
+        "direction": "max",
+        "satisfied": false,
+        "margin": -0.0010200000000000209
+      },
+      "cifar10_gain_over_best_static": {
+        "value": 0.0023000000000000798,
+        "target": 0.003,
+        "direction": "max",
+        "satisfied": false,
+        "margin": -0.0006999999999999203
+      },
+      "gsm8k_gain_over_best_static": {
+        "value": 0.07682587819054842,
+        "target": 0.02,
+        "direction": "max",
+        "satisfied": true,
+        "margin": 0.05682587819054842
+      }
+    },
+    "error": null
+  },
+  "child_score_summary": {
+    "valid": false,
+    "source": "candidate",
+    "properties": null,
+    "error": "AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest."
+  },
+  "comment_result": {
+    "success": false,
+    "error": "AutoResearch scoring seal failed: Missing or unreadable sealed evaluator manifest."
+  },
+  "scorer_result": {}
+}

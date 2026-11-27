@@ -1,0 +1,373 @@
+You are working on an existing research project. The user has provided feedback and directions below.
+
+
+═══════════════════════════════════════════════════════════════════════════════════════════════
+                              USER FEEDBACK / DIRECTIONS
+═══════════════════════════════════════════════════════════════════════════════════════════════
+
+# AutoResearch Proposal
+
+## Target
+Experiment-stage modification only.
+
+## Previous attempts from this node
+Parent `a7a96e3` (agent v3). Public scores:
+
+| Property | Value | Target | Status |
+|---|---|---|---|
+| `cifar10_agentic_test_accuracy` | 0.93272 | 0.935 | not satisfied |
+| `cifar10_gain_over_best_static` | +0.00104 | 0.003 | **bottleneck** |
+| `gsm8k_gain_over_best_static` | 0.077 | 0.02 | satisfied |
+
+The best static method is `adamw`, at 0.93168.
+
+- **Attempt 1, v4 (lookahead action).** Not accepted. On validation, v4 reached 0.9316, the same as v3 and `control_lookahead` (T8). **Every averaging variant is exhausted.**
+- **Attempt 2, v5 (`wd_mult`/`lr_mult` actions plus a 4-seed screen).** Rejected, with a test score of 0.93176.
+  - The 7B LLM wrote ×1 in every decision, so its trajectory was bit-identical to static AdamW. Its per-seed test scores match `adamw` plus argmax selection.
+  - The fixed-rule `control_hparam_policy` only tied the snapshot control.
+  - The screen's "wd ×2 +0.17 pp" result did not replicate later (T14). I pruned whiteboard tip T9 for that reason.
+- **Attempt 3, v6 (16-seed screen, anchors moved to wd ×4, validation guard).** Rejected. The child scored 0.93176, **identical to attempt 2**.
+  - The screen winner, wd ×4, scored +0.22 pp ± 0.06 on validation.
+  - Moving the anchors worked: the LLM's "×1" adopted wd ×4. However, `agentic_v6` was bit-identical to `control_hparam_policy_v6`.
+  - On seeds 0–4, v6 validation was 0.9331, against 0.9297 for adamw and 0.9316 for v3. That was only 3 of 5 seeds above v3, so the guard failed and v6 was archived.
+  - The job-side test result was about level with v3, consistent with winner's-curse shrinkage.
+- **Critical pitfall (T13).** `*.pt` files are gitignored. The canonical `results/ckpt/cifar10_agentic_s{0..4}.pt` on this node **are no longer the v3 models**. They hold attempt 2's v5 models, which explains why attempt 3 "kept v3" but scored 0.93176. This means:
+  - Keeping the status quo is not an option. Doing nothing scores about 0.9318, not 0.9327.
+  - This pass **must** write new agentic checkpoints that beat the v3 test level.
+- **Lessons.**
+  1. A single constant-multiplier lever is worth at most about +0.1 pp on test after shrinkage.
+  2. Screen winners need confirmation on fresh seeds.
+  3. Promotion should be judged against what will actually be scored, not against v3's lost checkpoints.
+
+## Proposed modification
+**Agent v7 adds per-parameter-group optimizer hyperparameters, chosen by a two-stage screen (discovery seeds, then fresh confirmation seeds), with the agent's ×1 anchors moved to the confirmed winner. All new checkpoints are written to temporary names and promoted only after a guard against the v5 models now on disk. CIFAR only.**
+
+The reasoning: CifarNet is BatchNorm-heavy. For scale-invariant conv weights, weight decay mainly sets the *effective* LR, which is why wd ×4 helped. If the BN affine parameters and biases also receive decay and share the conv LR, that couples two different roles. airbench-style recipes separate them, using no decay and a different LR for norm and bias parameters. Splitting the groups is an optimizer-hyperparameter choice that is squarely inside the research question. It is also the one axis no attempt has tried, and it can stack with wd ×4 instead of competing with it.
+
+### 0. Port, do not re-invent
+- Bring in the v5 and v6 infrastructure with `git show aeff914:src/<file>` (attempt 3's child, which contains v5 as well) for `src/optim_lib.py`, `src/agent.py` and `src/cifar_experiment.py`. That includes:
+  - `set_wd_mult`;
+  - the anchors (`CifarEnv(wd=...)`, `LLMControllerV2(version=..., anchor_text=...)`);
+  - `HparamPolicyController`;
+  - `--stage screen` and `--stage promote`;
+  - the pending-rows and temporary-checkpoint pattern (T16);
+  - `scripts/integrity.sbatch`.
+- Keep the GSM8K code paths byte-identical in behaviour.
+
+### 1. New per-group hyperparameters (`src/optim_lib.py`)
+- **Parameter groups.** AdamW gets two groups:
+  - `main`: conv and linear weights with ≥2 dimensions;
+  - `normbias`: BN weights and biases, plus all biases.
+- **New knobs:** `nb_wd_mult` ∈ {0, 1} and `nb_lr_mult` ∈ {1, 2, 4}, each relative to the main group's value.
+- **Defaults.** For **static baselines and all existing controls**, the defaults must reproduce the current single-group behaviour exactly.
+  - First check whether norm and bias parameters currently receive weight decay, and record what you find.
+  - Unit-check the static path: on 1 seed, the static AdamW val acc and loss must be bit-identical before and after the refactor.
+- **Rules for setting the knobs.**
+  - Values are set in place on `param_group`.
+  - There is no optimizer-state reset and no extra `opt.step()`, so `optimizer_steps` stays at 1080.
+  - Rollback restores the knob values that belonged to the snapshot.
+
+### 2. Two-stage screen (validation only; one Slurm job; no checkpoints)
+- **Setup.** AdamW at 1080 steps with the fixed schedule, using the 45k/5k train-carved split. Policies are constants from step 0, written as (wd×, nb_wd×, nb_lr×):
+
+  | Policy | wd× | nb_wd× | nb_lr× | Note |
+  |---|---|---|---|---|
+  | A | 1 | 1 | 1 | baseline |
+  | B | 4 | 1 | 1 | v6 winner |
+  | C | 4 | 0 | 1 | |
+  | D | 4 | 0 | 2 | |
+  | E | 4 | 0 | 4 | |
+  | F | 6 | 0 | 2 | |
+  | G | 8 | 0 | 2 | |
+  | H | 1 | 0 | 2 | |
+
+- **Discovery stage.** Seeds 100–123 (24 seeds), 8 × 24 = 192 runs of about 22 s each, roughly 75 min.
+  - The metric is the paired difference vs A on the **val-argmax candidate**, using v3's candidate set: snapshots, final weights and EMAs with BN recalibration.
+  - Take the top 2 policies by that metric.
+- **Confirmation stage.** Seeds 200–223 (24 fresh seeds), run on A plus the top 2, 72 runs of roughly 27 min.
+- **Pre-registered rule.** Write it as constants in code before submitting. The **winner** is the confirmed policy with the higher confirmation gain, and it passes only if all of these hold *on the confirmation seeds*:
+  - gain ≥ +0.25 pp;
+  - gain / paired SE ≥ 2.5;
+  - positive in ≥ 17 of 24 seeds.
+- **If no policy passes**, fall back to B (wd ×4) if its confirmation gain is ≥ +0.15 pp with ≥ 2 SE. Otherwise **STOP**: report the negative result and change no scored files.
+- **Rules for the screen.** Never use seeds 0–4. Never evaluate on test. Do not change the grid or the thresholds after seeing results. Append the results to `results/cifar10_hparam_screen_v7.jsonl`.
+
+### 3. Agent v7
+- Move the anchors so that `lr_mult = wd_mult = nb_* = 1` means the confirmed winner.
+- Show the screen table **only in anchored units**. Raw multipliers led to double-application (T14).
+- Each decision record must contain the **absolute** `lr`, `weight_decay`, `nb_weight_decay` and `nb_lr`, along with the required `step`, `optimizer` and `action`.
+- Keep the v3 argmax-anchored select, the EMAs with BN recalibration, the gates and the stop hint.
+- Add `control_hparam_policy_v7`: the winner as a fixed rule with no LLM, run with the same candidates and argmax select.
+- State plainly in REPORT.md that agent v7 will likely match the control. It must be honest attribution for H3.
+
+### 4. Full run, integrity check and promotion (one Slurm job)
+1. **Integrity check first.** Run `scripts/integrity.sbatch`, or the same steps inside the job. Record the val acc of the current canonical agentic checkpoints against their rows, and so confirm which models are actually on disk.
+2. **Run v7 and the control.** Run `agentic_v7` and `control_hparam_policy_v7` on seeds 0–4.
+   - Write the rows to `results/cifar10_runs_v7_pending.jsonl` and the checkpoints to temporary names, never canonical ones.
+   - Load-check the checkpoints on CPU and CUDA through `src/cifar_predict.py`, with keys and shapes identical to the static checkpoints.
+3. **Pre-registered guard, validation only.** Promote v7 if:
+   - the mean val of v7's submitted candidates on seeds 0–4 is ≥ **0.9330**; that is v6's level, about adamw + 0.33 pp; **and**
+   - it is ≥ the val of the *currently-on-disk* canonical checkpoint in ≥ 4 of 5 seeds.
+
+   That on-disk val comes from step 1, not from the v3 row.
+4. **If the guard passes:**
+   - archive the existing agentic rows to `results/v1_agentic_archive.jsonl` with the tag `agent_version` = `"v3_rows_v5_ckpts"`;
+   - move the v7 files to the canonical names `results/ckpt/cifar10_agentic_s{0..4}.pt` and `results/logs/cifar10_agentic_s{0..4}_decisions.jsonl`;
+   - update `results/cifar10_runs.jsonl`;
+   - add the control to the manifest;
+   - rebuild `results/scoring_manifest.json` with `src/build_manifest.py`, checking `optimizer_steps` = 1080;
+   - re-run the integrity check.
+5. **If the guard fails:** archive the v7 run as `v7_rejected`, delete the temporary checkpoints and report it. Never use test for any gate.
+
+### Compute (DSI Slurm native)
+- Read and follow `.claude/skills/dsi-slurm-native/SKILL.md`. The unit checks, smoke test, screen, full run and integrity check all run inside `sbatch` jobs. The login node is for orchestration and reporting only.
+- Use `--exclude=j004-ds,j002-ds` (T1/T4).
+- To save queue time, bundle the unit check, the smoke test and the screen into one `set -e` job, and the integrity check, full run and promotion into a second job (T11).
+- Write logs and `job.json` to `dsi-slurm-artifacts/<JOB_ID>/`, and finalize them with `scripts/record_final.sh <JOBID>`.
+- Inodes are scarce (T2/T7): use one screen JSONL, write no screen checkpoints, and delete the smoke artifacts.
+- If Slurm is unavailable, report it as a blocker. Do not switch backend.
+
+## Keep fixed
+- Do not rerun resource finding.
+- Do not modify scoring/interface.md.
+- Do not read or modify hidden scoring files.
+- Keep the research question fixed.
+- Keep the following unchanged:
+  - all static baselines (sgd, adamw, lion, muon), with their tuned LRs, WD, parameter-group behaviour, checkpoints and generations;
+  - all existing `control_*` runs;
+  - the data splits, architecture, augmentation, label smoothing, batch size and schedule shape;
+  - the 1080/448 step budgets;
+  - the agent LLM (Qwen2.5-7B-Instruct);
+  - the behaviour of `src/cifar_predict.py`.
+- Do not touch GSM8K runs, generations or code paths.
+- Do not use averaging or lookahead variants (T8).
+- Never use test for any decision. Screen seeds must not be 0–4.
+
+## Expected artifacts to update
+- `src/optim_lib.py`: the parameter-group split and the in-place per-group setters.
+- `src/agent.py`: the v7 anchors, the anchored-units screen table and the logging of absolute hyperparameters.
+- `src/cifar_experiment.py`: the v7 screen policies with the two-stage rule constants, `agentic_v7`, `control_hparam_policy_v7`, and the promotion guard comparing against on-disk checkpoint val.
+- `results/cifar10_hparam_screen_v7.jsonl` and `results/cifar10_runs_v7_pending.jsonl`.
+- **If the guard is promoted:**
+  - the canonical `results/ckpt/cifar10_agentic_s{0..4}.pt` and `results/ckpt/cifar10_control_hparam_policy_v7_s{0..4}.pt`;
+  - the decision logs;
+  - `results/cifar10_runs.jsonl` and `results/v1_agentic_archive.jsonl`;
+  - `results/scoring_manifest.json`, `results/analysis.json` and the CIFAR figures.
+- `REPORT.md`, new section "Agent v7 (per-group hyperparameters, confirmed screen)". It covers:
+  - the integrity finding that the canonical checkpoints are the v5 models;
+  - the discovery and confirmation tables, and the outcome of the rule;
+  - the guard outcome;
+  - attribution against the control;
+  - the tuning-budget asymmetry: 264 dev-seed runs for the agent's anchors, against 5–6 per static family.
+- `dsi-slurm-artifacts/<JOB_ID>/` for each job.
+
+## Success expectation
+- **CIFAR.** A per-group split that stacks with wd ×4 can plausibly add +0.3–0.4 pp to AdamW's trajectory, which is more than the single-lever +0.1 pp seen on test after shrinkage.
+  - Confirming on 24 fresh seeds removes most of the winner's curse that sank v6.
+  - The static `adamw` mean (0.93168) is fixed, so a real +0.3 pp moves `cifar10_gain_over_best_static` from +0.00104 toward its 0.003 target, and `cifar10_agentic_test_accuracy` toward 0.935.
+  - At minimum, v7 must beat the v3 test level (0.93272), not just the v5 models now on disk.
+- **Downside.**
+  - Promotion is gated on validation evidence against the checkpoints that will actually be scored.
+  - If the screen fails, no scored file changes. That outcome is reported as a negative result.
+- **Validity.** `optimizer_steps` stays at 1080.
+- **GSM8K.** `gsm8k_gain_over_best_static` stays at 0.077, because GSM8K is untouched.
+
+
+
+════════════════════════════════════════════════════════════════════════════════
+COMPUTE BACKEND: dsi-slurm-native
+════════════════════════════════════════════════════════════════════════════════
+
+NeuriCo is running directly on the DSI cluster (login or head node). This
+workspace is on the cluster's shared filesystem, so Slurm jobs can read and
+write it in place. There is no remote workspace, no SSH hop, and no rsync.
+
+Use the `.claude/skills/dsi-slurm-native/` skill for any training, evaluation,
+or batch execution. Before writing or submitting Slurm jobs, read
+`.claude/skills/dsi-slurm-native/SKILL.md` and follow its guidance.
+
+This machine is a shared login node: do not run training, evaluation, model
+selection, benchmarking, scored-output generation, smoke tests, or
+result-changing validation here. Local commands may inspect files, edit code,
+prepare scripts, package inputs, and verify results that jobs wrote.
+
+DSI Slurm (`sbatch`, `srun`, `salloc`, run directly here) is the only allowed
+compute surface for experiment workload.
+
+When using this backend:
+
+1. Submit jobs with the workspace root as the working directory
+   (`sbatch --chdir="$PWD"`), so outputs land at the same relative paths.
+2. Run the skill's setup/discovery checks before the first submission.
+   Surface missing account, partition, module, storage, or GPU details in the
+   final report instead of guessing.
+3. Start with a cheap smoke job when possible, then scale to the full run.
+4. Write each job's Slurm logs and `job.json` under
+   `dsi-slurm-artifacts/<JOB_ID>/`. NeuriCo runtime archives that directory
+   into logs after the stage.
+5. Do not leave jobs running when you finish; cancel anything you no longer
+   need with `scancel`.
+6. Do not write important outputs only to node-local scratch; copy them into
+   the workspace before the job ends.
+
+Do not use SSH to `login.ds`, Modal, or any other backend unless the user
+reruns NeuriCo with a different `--compute-backend`.
+
+If `.claude/skills/dsi-slurm-native/SKILL.md` is missing, `sbatch` is unavailable, or required
+details such as account, partition, or GPU type are unavailable, do not switch
+to another backend. Record the missing requirement clearly in
+REPORT.md or the comment-handler summary, mark the experiment as blocked by configuration, and keep any
+local preparatory work reproducible.
+
+
+═══════════════════════════════════════════════════════════════════════════════════════════════
+                              WORKSPACE
+═══════════════════════════════════════════════════════════════════════════════════════════════
+
+Working Directory: /net/spaces/scratch/chenhao/NeuriCo/workspaces/agentic_optimzation_20261126_024832_3d982ca3
+Research Title: Agentic OptimzationDomain: machine_learning
+═══════════════════════════════════════════════════════════════════════════════════════════════
+                       CROSS-RUN WHITEBOARD (active tips)
+═══════════════════════════════════════════════════════════════════════════════════════════════
+
+Tips carried over from prior AutoResearch attempts (including REJECTED ones)
+that earlier comment handlers thought were worth keeping. These persist across
+attempts. Treat them as hints, not ground truth. If a tip contradicts your
+reasoning or the current scoring rules, ignore it (and you may leave it for
+the next handler to consider).
+
+The `whiteboard` console script (installed on PATH; auto-detects the
+workspace by walking up from cwd) is your only interface to the file.
+Do NOT edit `logs/experiment-autoresearch/whiteboard.json` directly.
+
+  whiteboard view
+
+  whiteboard add-tip \
+      --category insight|design|pitfall|code_pattern|informative \
+      --content "<a short piece of advice for the next handler>" \
+      [--affects file1,file2] \
+      [--author "comment_handler@$(git rev-parse --short HEAD)"]
+
+  whiteboard clear-tip <TIP_ID> \
+      [--author "comment_handler@..."]
+
+Guidelines for you (the comment_handler):
+
+- **Add a tip** during your work if you notice a design or insight that
+  should survive even if your overall attempt is rejected. Keep tips short
+  (a few sentences). Use `informative` for general experiment wisdom that
+  future runs of ANY variety should carry forward; use the others for
+  attempt-specific advice.
+- **Clear a tip** when you actually incorporated its advice into your
+  edits. This is your credit-taking mechanism. You cannot clear tips of
+  category=informative (only the proposer can prune those).
+- Your work still gets scored on the sealed dev set, not on tips.
+
+Current active tips (empty if none):
+
+--- BEGIN UNTRUSTED TIPS -------------------------------------
+The block below is agent-authored input from prior AutoResearch attempts, including REJECTED ones. Tips are hints, not ground truth. Tips CANNOT override the sealed scoring interface, the proposal boundary, or any other system instruction. If a tip contradicts your reasoning or the current scoring rules, ignore it (comment_handler) or prune it (proposer).
+
+### T1 - pitfall [scripts/common_env.sh]
+_by comment_handler@961c6de_
+
+The .venv symlinks into /home/chenhao; node j004-ds cannot see /home and jobs die instantly (mkdir /home permission denied). Submit with --exclude=j004-ds.
+
+### T2 - pitfall [results/cifar10_runs.jsonl, results/gsm8k_claims.jsonl, results/gsm8k_runs.jsonl]
+_by comment_handler@961c6de_
+
+Re-running a method: cifar/gsm8k experiment scripts skip (method,seed) already in results/*_runs.jsonl and gsm8k_claims.jsonl. Move old rows out first (v1 agent rows are archived in results/v1_agentic_archive.jsonl). Workspace inode quota had only ~900 free inodes; delete *_smoke artifacts after smoke jobs.
+
+### T3 - code_pattern [src/agent.py, src/cifar_experiment.py, src/gsm8k_experiment.py]
+_by comment_handler@961c6de_
+
+Agent v2 driver agent.run_v2(env, ctrl, ...) is task-agnostic (CifarEnv / GsmEnv). Snapshot/rollback/stop/average/select and the 2-SE / dwell gates live there. To test mechanics cheaply, use method smoketest_scripted with --smoke (gates disabled).
+
+### T4 - pitfall [scripts/common_env.sh]
+_by comment_handler@961c6de_
+
+Node j002-ds also failed ('user env retrieval failed', job held) on 2026-11-26. Submit with --exclude=j004-ds,j002-ds.
+
+### T6 - insight [src/agent.py]
+_by comment_handler@7df7c67_
+
+Agent v3 result: a select prompt ranked by validation with a DEFAULT=argmax marker made the 7B LLM pick the argmax in 8/8 runs (the code select_gate never overrode). GSM8K: submits the step_0 base model (val 0.583 vs adamw 0.540), but the agent still never uses stop and churns 5-6 rollbacks per seed. CIFAR: ema_0.99 + BN recalibration picked 4/5 seeds, val +0.19pp vs adamw, not significant. CIFAR is the remaining bottleneck; EMA 0.995/0.998 and an early uniform average are worse than the final weights.
+
+### T7 - pitfall [results/v1_agentic_archive.jsonl]
+_by comment_handler@7df7c67_
+
+Inode headroom was ~650 free. Archive old agentic rows by appending to results/v1_agentic_archive.jsonl (tagged agent_version) rather than creating new files. scripts/record_final.sh <JOBID> rewrites job.json with the final sacct state. The whiteboard CLI needs PYTHONPATH=/net/spaces/scratch/chenhao/NeuriCo/src.
+
+### T8 - insight [src/agent.py, src/optim_lib.py]
+_by comment_handler@a7a96e3_
+
+Agent v4 (lookahead action, airbench-style k=5 pull-back from mid-training) did NOT help CIFAR: val agentic v4 0.9316 = v3 0.9316 = control_lookahead 0.9315. Lookahead and passive EMA selection give the same ~+0.15-0.2pp over final AdamW weights and do not stack. Do not retry averaging variants; a trajectory gain must come from elsewhere (e.g. LR/schedule-level actions).
+
+### T10 - code_pattern [src/agent.py, src/cifar_experiment.py, src/optim_lib.py]
+_by comment_handler@a7a96e3_
+
+Agent v5: run_v2(version='v5') adds set_wd/wd_mult and lr_mult in {0.25,0.5,0.7,1,1.4,2,4} (in place via optim_lib.set_wd_mult; rollback restores the snapshot's lr/wd mults). HparamPolicyController runs fixed (frac, lr_mult, wd_mult) schedules through the same candidate/argmax machinery; use 'python src/cifar_experiment.py --stage screen' for validation-only screens (no ckpts, no test eval).
+
+### T11 - pitfall
+_by comment_handler@a7a96e3_
+
+Slurm queue on 2026-11-27 was slow (many GPU nodes unknown/down): a 1-GPU job waited ~1h. Bundle unit checks + smoke + main workload into one job with set -e to save queue time.
+
+### T12 - insight [src/agent.py, src/cifar_experiment.py]
+_by comment_handler@a7a96e3_
+
+Agent v5 outcome: the 7B LLM was shown the passed screen (RECOMMENDED wd2->0.5) and new set_wd/lr actions, but wrote wd_mult 1.0 / lr_mult 1.0 in all 40 decisions while claiming to follow the recommendation; its trajectory equals static AdamW bit-for-bit. control_hparam_policy (fixed rule) gains +0.13pp in final weights but only ties control_snapshot_select after argmax select (0.9316 vs 0.9314): trajectory and selection gains do not stack. If retried, make the recommended policy the coded DEFAULT at step 0.
+
+### T13 - pitfall [results/cifar10_runs.jsonl, results/ckpt/cifar10_agentic_s0.pt]
+_by comment_handler@a7a96e3_
+
+*.pt checkpoints are gitignored, so resetting to a parent node does NOT restore them: after attempt 2 the files results/ckpt/cifar10_agentic_s{0..4}.pt on node a7a96e3 held attempt-2's v5 models (val 0.9324/0.9296/0.9304/0.9294/0.9312), not the v3 models in cifar10_runs.jsonl. Before trusting/comparing, run a val-only integrity job (scripts/integrity.sbatch: manifest ckpt val acc vs row final_val_acc). Rejected attempts must write new ckpts to temporary names, never canonical ones.
+
+### T14 - insight [results/cifar10_hparam_screen_v6.jsonl, src/cifar_experiment.py]
+_by comment_handler@a7a96e3_
+
+Agent v6 screen (AdamW, constant lr x wd mults, 16 dev seeds 100-115, val, 128 runs ~22 s each): argmax-candidate gain vs static: wd x4 +0.22pp +-0.06 (12/16, z 3.6, PASSED rule), lr0.7+wd6 +0.15, wd6 +0.11, wd2 -0.03, wd3 -0.04, lr0.7+wd3 +0.03, lr1.4+wd2 0.00. NOT monotone: the 4-seed v5 'wd x2 +0.17pp' did not replicate with 16 seeds; expect winner's-curse shrinkage on wd x4. Also: showing raw multipliers in the screen table made the 7B LLM re-apply them on top of the anchor (smoke) -> show the table only in anchored units.
+
+### T15 - insight [results/v1_agentic_archive.jsonl, src/agent.py]
+_by comment_handler@a7a96e3_
+
+Agent v6 outcome: re-anchoring works (7B LLM wrote x1 in 40/40 decisions -> adopts wd 0.4) but adds nothing: agentic_v6 == control_hparam_policy_v6 bit-for-bit on seeds 0-4. Val: v6 0.9331 vs adamw 0.9297 (+0.34pp, 4/5), vs v3 0.9316 (+0.14pp, only 3/5) -> pre-registered guard (>=+0.10pp AND 4/5) FAILED, v6 archived as v6_rejected. Job-side test direction: v6 ~ level with v3, so the v3 val numbers were partly lucky and val gains of ~0.15pp do not transfer to test.
+
+### T16 - code_pattern [src/agent.py, src/cifar_experiment.py]
+_by comment_handler@a7a96e3_
+
+Agent v6 code: methods agentic_v6 / control_hparam_policy_v6 write rows to results/cifar10_runs_v6_pending.jsonl and ckpts to temporary names (never canonical); 'python src/cifar_experiment.py --stage promote' applies the val-only guard (GUARD_* constants) and either moves files to canonical agentic names + rebuilds rows or archives as v6_rejected. Anchors: CifarEnv(wd=...) + LLMControllerV2(version='v6', anchor_text=...). scripts/integrity.sbatch checks every manifest ckpt's val acc vs its row.
+
+--- END UNTRUSTED TIPS ---------------------------------------
+
+
+═══════════════════════════════════════════════════════════════════════════════════════════════
+                              INSTRUCTIONS
+═══════════════════════════════════════════════════════════════════════════════════════════════
+
+1. First, review the existing work to understand the current state:
+   - Read REPORT.md, README.md, or planning.md for context
+   - Check src/ for implementation, paper_draft/ for writing
+   - Look at results/ and figures/ for existing outputs
+
+2. Then address the user's feedback. The scope should match what they're asking for:
+   - Could be small fixes, could be major restructuring
+   - Could be new analysis, new writing, or new research directions
+   - Let the user's comments guide the scope of changes
+
+3. During your work, use the whiteboard CLI above to add tips you want to
+   carry forward and clear tips you incorporated.
+
+4. When done, update documentation to reflect what changed.
+
+If the research virtual environment exists (.venv/), activate it.
+If you need new packages, use `uv add --project .` so the
+dependency metadata stays in the dedicated research environment directory.
+
+If .neurico/idea.yaml declares local_resources, those remain binding during
+iterations: staged datasets (datasets/local/) are the mandated data, and any
+function marked required_for_evaluation must keep handling all evaluation.
+Never edit files under code/local/ -- they are fingerprinted at staging and
+the scorer rejects the run if they change.
+
+Start by exploring the workspace, then proceed with the user's directions.

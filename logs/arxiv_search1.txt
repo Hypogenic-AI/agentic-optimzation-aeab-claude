@@ -1,0 +1,106 @@
+===  all:"LLM" AND all:"hyperparameter" AND all:"training dynamics"
+2606.03073v1 | 2026 | Efficient Hyperparameter Optimization for LLM Reinforcement Learning
+2507.04206v1 | 2025 | Mpemba Effect in Large-Language Model Training Dynamics: A Minimal Analysis of the Valley-River model
+2601.11574v1 | 2025 | GRADE: Replacing Policy Gradients with Backpropagation for LLM Alignment
+2512.14706v1 | 2025 | LLM as a Neural Architect: Controlled Generation of Image Captioning Models Under Strict API Contracts
+2412.13337v1 | 2024 | Unveiling the Secret Recipe: A Guide For Supervised Fine-Tuning Small LLMs
+2506.15025v1 | 2025 | Optimal Embedding Learning Rate in LLMs: The Effect of Vocabulary Size
+2404.17785v4 | 2024 | Temporal Scaling Law for Large Language Models
+2610.13524v1 | 2026 | Simulating Training Spikes of Deep Neural Networks by Layer-wise Random Feature Models
+2506.21495v1 | 2025 | Bridging Offline and Online Reinforcement Learning for LLMs
+2510.03871v2 | 2025 | Optimal Scaling Needs Optimal Norm
+2602.00170v1 | 2026 | The Blessing of Dimensionality in LLM Fine-tuning: A Variance-Curvature Perspective
+2507.10616v2 | 2025 | Scalpel vs. Hammer: GRPO Amplifies Existing Capabilities, SFT Replaces Them
+===  ti:"large language models" AND ti:"hyperparameter optimization"
+2312.04528v2 | 2023 | Using Large Language Models for Hyperparameter Optimization
+2312.00949v2 | 2023 | Hyperparameter Optimization for Large Language Model Instruction-Tuning
+2303.04673v2 | 2023 | Cost-Effective Hyperparameter Optimization for Large Language Model Generation Inference
+2609.27725v1 | 2026 | GA-Agent: Large Language Models as Hyperparameter Optimizers for Evolutionary Controller Synthesis
+2607.03704v1 | 2026 | Optimizing Large Language Models for Causality Assessment in Pharmacovigilance: Developing a Performance Metric as Objective for Bayesian Hyperparameter Optimization
+===  all:"agent" AND all:"optimizer" AND all:"training" AND all:"LLM" AND abs:"loss curve"
+===  ti:"switching from Adam to SGD"
+1712.07628v1 | 2017 | Improving Generalization Performance by Switching from Adam to SGD
+===  ti:"population based training"
+2207.09405v1 | 2022 | Bayesian Generational Population-Based Training
+2002.04225v4 | 2020 | Regularized Evolutionary Population-Based Training
+2306.01436v1 | 2023 | Multi-Objective Population Based Training
+2506.03225v2 | 2025 | Multiple-Frequencies Population-Based Training
+1711.09846v2 | 2017 | Population Based Training of Neural Networks
+2109.13800v1 | 2021 | Faster Improvement Rate Population Based Training
+2208.05083v3 | 2022 | Reducing Exploitability with Population Based Training
+1902.01894v1 | 2019 | A Generalized Framework for Population Based Training
+2109.14925v2 | 2021 | Genealogical Population-Based Training for Hyperparameter Optimization
+2003.06212v1 | 2020 | Accelerating and Improving AlphaZero Using Population Based Training
+2511.09190v2 | 2025 | Iterated Population Based Training with Task-Agnostic Restarts
+1905.04230v1 | 2019 | Semi-supervised and Population Based Training for Voice Commands Recognition
+===  ti:"learned optimizers"
+2101.07367v1 | 2021 | Training Learned Optimizers with Randomly Initialized Learned Optimizers
+2107.13265v2 | 2021 | Learned Optimizers for Analytic Continuation
+1703.04813v4 | 2017 | Learned Optimizers that Scale and Generalize
+2201.12426v3 | 2022 | A Simple Guard for Learned Optimizers
+2506.10315v3 | 2025 | PyLO: Towards Accessible Learned Optimizers in PyTorch
+2510.18783v1 | 2025 | Enhancing Fractional Gradient Descent with Learned Optimizers
+2305.16823v2 | 2023 | HUB: Guiding Learned Optimizers with Continuous Prompt Tuning
+2211.09760v1 | 2022 | VeLO: Training Versatile Learned Optimizers by Scaling Up
+2408.09310v3 | 2024 | Narrowing the Focus: Learned Optimizers for Pretrained Models
+2312.07174v1 | 2023 | Investigation into the Training Dynamics of Learned Optimizers
+2011.02159v2 | 2020 | Reverse engineering learned optimizers reveals known and novel mechanisms
+2501.12670v2 | 2025 | Celo: Training Versatile Learned Optimizers on a Compute Diet
+===  ti:"benchmarking neural network training algorithms"
+2306.07179v2 | 2023 | Benchmarking Neural Network Training Algorithms
+===  ti:"large language models as optimizers"
+2309.03409v3 | 2023 | Large Language Models as Optimizers
+2606.15577v1 | 2026 | Large Language Models as Optimizers: A Survey of Direct vs. Tool-Augmented Approaches and Their Performance Frontiers
+2405.10098v1 | 2024 | When Large Language Model Meets Optimization
+2511.18891v1 | 2025 | Reproducibility Study of Large Language Model Bayesian Optimization
+2501.08925v3 | 2025 | Disentangling Exploration of Large Language Models by Optimal Exploitation
+2611.19876v1 | 2026 | Large Language Model-based Optimization for Wireless Communication: A Survey
+2412.19829v1 | 2024 | GFormer: Accelerating Large Language Models with Optimized Transformers on Gaudi Processors
+2304.11477v3 | 2023 | LLM+P: Empowering Large Language Models with Optimal Planning Proficiency
+2403.01131v2 | 2024 | LLaMoCo: Instruction Tuning of Large Language Models for Optimization Code Generation
+2405.19544v3 | 2024 | One-Shot Safety Alignment for Large Language Models via Optimal Dualization
+2502.15763v1 | 2025 | Hybrid Offline-online Scheduling Method for Large Language Model Inference Optimization
+2603.25099v2 | 2026 | Large Language Models as Optimization Controllers: Adaptive Continuation for SIMP Topology Optimization
+===  ti:"hypergradient descent"
+2211.02106v1 | 2022 | Federated Hypergradient Descent
+1910.08461v2 | 2019 | First-Order Preconditioning via Hypergradient Descent
+2307.00126v1 | 2023 | Accelerating Inexact HyperGradient Descent for Bilevel Optimization
+1703.04782v3 | 2017 | Online Learning Rate Adaptation with Hypergradient Descent
+2608.11052v1 | 2026 | Efficient Hypergradient Descent for Inverse Reinforcement Learning
+2303.01101v2 | 2023 | BIG Hype: Best Intervention in Games via Distributed Hypergradient Descent
+2602.10905v2 | 2026 | Natural Hypergradient Descent: Algorithm Design, Convergence Analysis, and Parallel Implementation
+2502.11229v2 | 2025 | Provable and Practical Online Learning Rate Adaptation with Hypergradient Descent
+2602.14411v1 | 2026 | Online Architecture Search for Compressed Sensing based on Hypergradient Descent
+2310.03156v2 | 2023 | FedHyper: A Universal and Robust Learning Rate Scheduler for Federated Learning with Hypergradient Descent
+===  ti:"learning rate" AND ti:"reinforcement learning" AND ti:"controller"
+1705.11159v1 | 2017 | Reinforcement Learning for Learning Rate Control
+===  all:"LLM agents" AND all:"machine learning research" AND all:"benchmark"
+2604.22820v2 | 2026 | Complete Cyclic Subtask Graphs for Tool-Using LLM Agents: Flexibility, Cost, and Bottlenecks in Long-Horizon Workflows
+2504.04310v3 | 2025 | CO-Bench: Benchmarking Language Model Agents in Algorithm Search for Combinatorial Optimization
+2504.09702v3 | 2025 | MLRC-Bench: Can Language Agents Solve Machine Learning Research Challenges?
+2605.15104v3 | 2026 | From Text to Voice: A Reproducible and Verifiable Framework for Evaluating Tool Calling LLM Agents
+2504.20117v2 | 2025 | ResearchCodeAgent: An LLM Multi-Agent System for Automated Codification of Research Methodologies
+===  ti:"Muon" AND ti:"optimizer"
+2507.11005v3 | 2025 | AdaMuon: Adaptive Muon Optimizer
+2504.16041v1 | 2025 | Muon Optimizer Accelerates Grokking
+2604.01472v1 | 2026 | The Newton-Muon Optimizer
+2509.23106v3 | 2025 | Effective Quantization of Muon Optimizer States
+2610.01395v1 | 2026 | AF-Muon: An AdamW-Free Muon Optimizer for Tied-Embedding Models
+2608.12710v2 | 2026 | Federated Compositional Muon Optimizer for Matrix-Wise Models
+2605.23871v1 | 2026 | Move on Muon : A Hamiltonian probability gradient flow perspective of Muon optimizer
+2605.09991v1 | 2026 | Optimizer-Induced Mode Connectivity: From AdamW to Muon
+2505.23725v3 | 2025 | MuLoCo: Muon is a practical inner optimizer for DiLoCo
+2606.25975v2 | 2026 | Tensorion: A Tensor-Aware Generalization of the Muon Optimizer
+2601.19400v3 | 2026 | Improved Convergence Rates of Muon Optimizer for Nonconvex Optimization
+2507.01598v5 | 2025 | Convergence Bound and Critical Batch Size of Muon Optimizer
+===  ti:"schedule-free"
+2508.06743v1 | 2025 | Analysis of Schedule-Free Nonconvex Optimization
+2605.23061v2 | 2026 | Anytime Training with Schedule-Free Spectral Optimization
+2502.02431v1 | 2025 | Connections between Schedule-Free Optimizers, AdEMAMix, and Accelerated SGD Variants
+2605.19095v1 | 2026 | ScheduleFree+: Scaling Learning-Rate-Free & Schedule-Free Learning to Large Language Models
+2607.09167v1 | 2026 | Understanding Schedule-Free Methods in Nonconvex Optimization: Rate Guarantees and Escaping Saddles
+2507.09846v4 | 2025 | Through the River: Understanding the Benefit of Schedule-Free Methods for Language Model Training
+2411.07061v1 | 2024 | General framework for online-to-nonconvex conversion: Schedule-free SGD is also effective for nonconvex optimization
+2604.21153v1 | 2026 | Image-Based Malware Type Classification on MalNet-Image Tiny: Effects of Multi-Scale Fusion, Transfer Learning, Data Augmentation, and Schedule-Free Optimization
+===  ti:"descending through a crowded valley"
+2007.01547v6 | 2020 | Descending through a Crowded Valley - Benchmarking Deep Learning Optimizers

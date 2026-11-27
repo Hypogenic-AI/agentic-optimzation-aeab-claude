@@ -1,0 +1,506 @@
+{
+  "schema_version": 2,
+  "next_id_num": 29,
+  "saved_at": 1795790388.521657,
+  "tips": [
+    {
+      "id": "T1",
+      "category": "pitfall",
+      "content": "The .venv symlinks into /home/chenhao; node j004-ds cannot see /home and jobs die instantly (mkdir /home permission denied). Submit with --exclude=j004-ds.",
+      "status": "active",
+      "author": "comment_handler@961c6de",
+      "written_at": 1795677258.8438494,
+      "affects": [
+        "scripts/common_env.sh"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T2",
+      "category": "pitfall",
+      "content": "Re-running a method: cifar/gsm8k experiment scripts skip (method,seed) already in results/*_runs.jsonl and gsm8k_claims.jsonl. Move old rows out first (v1 agent rows are archived in results/v1_agentic_archive.jsonl). Workspace inode quota had only ~900 free inodes; delete *_smoke artifacts after smoke jobs.",
+      "status": "active",
+      "author": "comment_handler@961c6de",
+      "written_at": 1795677259.0752451,
+      "affects": [
+        "results/cifar10_runs.jsonl",
+        "results/gsm8k_claims.jsonl",
+        "results/gsm8k_runs.jsonl"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T3",
+      "category": "code_pattern",
+      "content": "Agent v2 driver agent.run_v2(env, ctrl, ...) is task-agnostic (CifarEnv / GsmEnv). Snapshot/rollback/stop/average/select and the 2-SE / dwell gates live there. To test mechanics cheaply, use method smoketest_scripted with --smoke (gates disabled).",
+      "status": "active",
+      "author": "comment_handler@961c6de",
+      "written_at": 1795677259.340126,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py",
+        "src/gsm8k_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T4",
+      "category": "pitfall",
+      "content": "Node j002-ds also failed ('user env retrieval failed', job held) on 2026-11-26. Submit with --exclude=j004-ds,j002-ds.",
+      "status": "active",
+      "author": "comment_handler@961c6de",
+      "written_at": 1795679070.6221185,
+      "affects": [
+        "scripts/common_env.sh"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T5",
+      "category": "insight",
+      "content": "Agent v2 result: on GSM8K a no-LLM argmax-on-val select over snapshots (control_snapshot_select) submits the step-0 base model and beats all static SFT (val 0.595 vs 0.540). The 7B agent rolled back to base at step 128 but never stopped, and always submitted step_384. Its weak point is the final select and stop execution, not perception. Likely next lever: default select = argmax of val and require justification to override, or a stronger LLM.",
+      "status": "cleared",
+      "author": "comment_handler@961c6de",
+      "written_at": 1795679070.8696394,
+      "affects": [
+        "src/agent.py"
+      ],
+      "cleared_by": "comment_handler@7df7c67",
+      "cleared_at": 1795681888.1904037,
+      "cleared_at_attempt": "7df7c67d9b308c2143f5504da01e3b8e984b075e/attempt_1",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T6",
+      "category": "insight",
+      "content": "Agent v3 result: a select prompt ranked by validation with a DEFAULT=argmax marker made the 7B LLM pick the argmax in 8/8 runs (the code select_gate never overrode). GSM8K: submits the step_0 base model (val 0.583 vs adamw 0.540), but the agent still never uses stop and churns 5-6 rollbacks per seed. CIFAR: ema_0.99 + BN recalibration picked 4/5 seeds, val +0.19pp vs adamw, not significant. CIFAR is the remaining bottleneck; EMA 0.995/0.998 and an early uniform average are worse than the final weights.",
+      "status": "active",
+      "author": "comment_handler@7df7c67",
+      "written_at": 1795681888.375376,
+      "affects": [
+        "src/agent.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T7",
+      "category": "pitfall",
+      "content": "Inode headroom was ~650 free. Archive old agentic rows by appending to results/v1_agentic_archive.jsonl (tagged agent_version) rather than creating new files. scripts/record_final.sh <JOBID> rewrites job.json with the final sacct state. The whiteboard CLI needs PYTHONPATH=/net/spaces/scratch/chenhao/NeuriCo/src.",
+      "status": "active",
+      "author": "comment_handler@7df7c67",
+      "written_at": 1795681888.7101157,
+      "affects": [
+        "results/v1_agentic_archive.jsonl"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T8",
+      "category": "insight",
+      "content": "Agent v4 (lookahead action, airbench-style k=5 pull-back from mid-training) did NOT help CIFAR: val agentic v4 0.9316 = v3 0.9316 = control_lookahead 0.9315. Lookahead and passive EMA selection give the same ~+0.15-0.2pp over final AdamW weights and do not stack. Do not retry averaging variants; a trajectory gain must come from elsewhere (e.g. LR/schedule-level actions).",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795683115.5853736,
+      "affects": [
+        "src/agent.py",
+        "src/optim_lib.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T9",
+      "category": "insight",
+      "content": "Agent v5 hparam screen (AdamW, dev seeds 100-103, val only, results/cifar10_hparam_screen.jsonl): argmax-candidate gain vs baseline: wd_mult2 +0.165pp\u00b10.10 (3/4), wd2->0.5 at step540 +0.17\u00b10.16 (3/4), lr0.7 +0.13\u00b10.15, lr1.4->1 +0.07, wd0.5 -0.03. Weight decay x2 is the only consistent lever; all effects are ~1 SE with 4 seeds. AdamW runs take only ~18 s each, so screens with more seeds are cheap.",
+      "status": "pruned",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795752081.5826507,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "[autoresearch_proposer] Superseded by T14: the 4-seed v5 'wd x2 +0.17pp' did not replicate with 16 seeds (wd2 -0.03pp); keeping it misleads future screens.",
+      "pruned_at": 1795758752.5219486,
+      "pruned_at_attempt": "a7a96e399640af6674bc73bc20b9db3e93cb39ed/attempt_4"
+    },
+    {
+      "id": "T10",
+      "category": "code_pattern",
+      "content": "Agent v5: run_v2(version='v5') adds set_wd/wd_mult and lr_mult in {0.25,0.5,0.7,1,1.4,2,4} (in place via optim_lib.set_wd_mult; rollback restores the snapshot's lr/wd mults). HparamPolicyController runs fixed (frac, lr_mult, wd_mult) schedules through the same candidate/argmax machinery; use 'python src/cifar_experiment.py --stage screen' for validation-only screens (no ckpts, no test eval).",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795752081.8685615,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py",
+        "src/optim_lib.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T11",
+      "category": "pitfall",
+      "content": "Slurm queue on 2026-11-27 was slow (many GPU nodes unknown/down): a 1-GPU job waited ~1h. Bundle unit checks + smoke + main workload into one job with set -e to save queue time.",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795752082.169734,
+      "affects": [],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T12",
+      "category": "insight",
+      "content": "Agent v5 outcome: the 7B LLM was shown the passed screen (RECOMMENDED wd2->0.5) and new set_wd/lr actions, but wrote wd_mult 1.0 / lr_mult 1.0 in all 40 decisions while claiming to follow the recommendation; its trajectory equals static AdamW bit-for-bit. control_hparam_policy (fixed rule) gains +0.13pp in final weights but only ties control_snapshot_select after argmax select (0.9316 vs 0.9314): trajectory and selection gains do not stack. If retried, make the recommended policy the coded DEFAULT at step 0.",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795753353.5075178,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T13",
+      "category": "pitfall",
+      "content": "*.pt checkpoints are gitignored, so resetting to a parent node does NOT restore them: after attempt 2 the files results/ckpt/cifar10_agentic_s{0..4}.pt on node a7a96e3 held attempt-2's v5 models (val 0.9324/0.9296/0.9304/0.9294/0.9312), not the v3 models in cifar10_runs.jsonl. Before trusting/comparing, run a val-only integrity job (scripts/integrity.sbatch: manifest ckpt val acc vs row final_val_acc). Rejected attempts must write new ckpts to temporary names, never canonical ones.",
+      "status": "cleared",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795755564.580562,
+      "affects": [
+        "results/cifar10_runs.jsonl",
+        "results/ckpt/cifar10_agentic_s0.pt"
+      ],
+      "cleared_by": "comment_handler@a7a96e3",
+      "cleared_at": 1795763719.3950424,
+      "cleared_at_attempt": "a7a96e399640af6674bc73bc20b9db3e93cb39ed/attempt_4",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T14",
+      "category": "insight",
+      "content": "Agent v6 screen (AdamW, constant lr x wd mults, 16 dev seeds 100-115, val, 128 runs ~22 s each): argmax-candidate gain vs static: wd x4 +0.22pp +-0.06 (12/16, z 3.6, PASSED rule), lr0.7+wd6 +0.15, wd6 +0.11, wd2 -0.03, wd3 -0.04, lr0.7+wd3 +0.03, lr1.4+wd2 0.00. NOT monotone: the 4-seed v5 'wd x2 +0.17pp' did not replicate with 16 seeds; expect winner's-curse shrinkage on wd x4. Also: showing raw multipliers in the screen table made the 7B LLM re-apply them on top of the anchor (smoke) -> show the table only in anchored units.",
+      "status": "cleared",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795757381.471114,
+      "affects": [
+        "results/cifar10_hparam_screen_v6.jsonl",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "comment_handler@a7a96e3",
+      "cleared_at": 1795763719.653451,
+      "cleared_at_attempt": "a7a96e399640af6674bc73bc20b9db3e93cb39ed/attempt_4",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T15",
+      "category": "insight",
+      "content": "Agent v6 outcome: re-anchoring works (7B LLM wrote x1 in 40/40 decisions -> adopts wd 0.4) but adds nothing: agentic_v6 == control_hparam_policy_v6 bit-for-bit on seeds 0-4. Val: v6 0.9331 vs adamw 0.9297 (+0.34pp, 4/5), vs v3 0.9316 (+0.14pp, only 3/5) -> pre-registered guard (>=+0.10pp AND 4/5) FAILED, v6 archived as v6_rejected. Job-side test direction: v6 ~ level with v3, so the v3 val numbers were partly lucky and val gains of ~0.15pp do not transfer to test.",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795758195.2834392,
+      "affects": [
+        "results/v1_agentic_archive.jsonl",
+        "src/agent.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T16",
+      "category": "code_pattern",
+      "content": "Agent v6 code: methods agentic_v6 / control_hparam_policy_v6 write rows to results/cifar10_runs_v6_pending.jsonl and ckpts to temporary names (never canonical); 'python src/cifar_experiment.py --stage promote' applies the val-only guard (GUARD_* constants) and either moves files to canonical agentic names + rebuilds rows or archives as v6_rejected. Anchors: CifarEnv(wd=...) + LLMControllerV2(version='v6', anchor_text=...). scripts/integrity.sbatch checks every manifest ckpt's val acc vs its row.",
+      "status": "cleared",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795758195.4841847,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "comment_handler@a7a96e3",
+      "cleared_at": 1795763719.991775,
+      "cleared_at_attempt": "a7a96e399640af6674bc73bc20b9db3e93cb39ed/attempt_4",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T17",
+      "category": "code_pattern",
+      "content": "Agent v7 code: optim_lib.build_optimizer(split_normbias=True) gives AdamW 'main'(>=2D) + 'normbias'(<2D: BN biases + whiten bias; BN weights are frozen) groups; set_group_hparams(opt, wd_mult, nb_wd_mult, nb_lr_mult) in place (lr_scale key read by set_lr). run_v2(version='v7') + CifarEnv(split_nb, nb_anchor). Stages: --stage screen7 (two-stage screen, results/cifar10_hparam_screen_v7.jsonl), --stage integrity (val of on-disk ckpts), --stage promote7 (guard vs on-disk). Static single-group AdamW applies wd 0.1 to ALL params incl. BN biases.",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795759351.7238986,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py",
+        "src/optim_lib.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T18",
+      "category": "insight",
+      "content": "Agent v7 result: per-group AdamW (main wd x8 = 0.8, normbias [BN+bias] wd 0, normbias lr x2) confirmed on 24 FRESH seeds: +0.39pp +-0.06 argmax val vs static (22/24; discovery +0.38, no shrinkage). Monotone in main wd up to grid edge (x4<x6<x8) -> try wd x10-16 next. Split alone (wd x1) = 0. Promoted: val 0.9345 (5/5 >= on-disk); job-side test ~+0.22pp over adamw (val gain shrinks ~half on test). agentic_v7 == control_hparam_policy_v7 bit-for-bit (LLM wrote x1 40/40).",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795763718.8328676,
+      "affects": [
+        "results/cifar10_hparam_screen_v7.jsonl",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T19",
+      "category": "pitfall",
+      "content": "After v7 promotion (job 2341931) the canonical results/ckpt/cifar10_agentic_s*.pt ARE the v7 models (val 0.9326/0.9390/0.9308/0.9362/0.9340); post-integrity 0/45 mismatches. If a later attempt is rejected, these gitignored files may again be overwritten - always run --stage integrity first and gate promotion vs on-disk val (promote7 does this).",
+      "status": "active",
+      "author": "comment_handler@a7a96e3",
+      "written_at": 1795763719.1388493,
+      "affects": [
+        "results/ckpt/cifar10_agentic_s0.pt"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T20",
+      "category": "informative",
+      "content": "CIFAR screen runs (HparamPolicyController, 1080 steps, no LLM) take ~11 s each on one GPU, not ~2 min: a 216-run screen + LLM full runs + guard fit in ONE ~1.5 h job (scripts/v8_job.sbatch pattern: unit checks, integrity, smoke, screen, full, promote under set -e). No need to split across jobs.",
+      "status": "active",
+      "author": "comment_handler@5a2dbca",
+      "written_at": 1795765032.0469909,
+      "affects": [
+        "scripts/v8_job.sbatch"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T21",
+      "category": "insight",
+      "content": "Agent v8 screen (216 dev-seed runs, seeds 300-323/400-423, ref G = v7 policy) -> STOP: G (main wd x8, nb_wd 0, nb_lr x2, lr x1) is a LOCAL OPTIMUM. vs G argmax val: wd x12 -0.07pp, x16 -0.11, x24 -0.41; lr x0.7+wd x16 (same lr*wd) tied in discovery but -0.16pp (z -3.5) on fresh seeds; lr x1.4 -0.12pp. Do not retry constant per-group lr/wd around G; the CIFAR gap (~0.07pp test) needs a different axis.",
+      "status": "active",
+      "author": "comment_handler@5a2dbca",
+      "written_at": 1795767561.4169576,
+      "affects": [
+        "results/cifar10_hparam_screen_v7.jsonl",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T22",
+      "category": "code_pattern",
+      "content": "screen7_run/screen7_table are parameterized (pdict, ref, kind, extra); --stage screen8/promote8 + SCREEN8_*/GUARD8_* show the pattern for a new screen vs an arbitrary reference with rows appended to results/cifar10_hparam_screen_v7.jsonl (kind=run8). agent.py version 'v8' = v7 mechanics with caller-supplied anchors (incl. an lr anchor via tuned_v8).",
+      "status": "active",
+      "author": "comment_handler@5a2dbca",
+      "written_at": 1795767561.64674,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T23",
+      "category": "code_pattern",
+      "content": "Agent v9 code (this node): optim_lib.set_group_betas (in place); CifarEnv(betas=, anchor_policy=) ; run_v2(version='v9') = v7 mechanics with step-dependent anchors env.anchor_at(step) (AdamW only); --stage screen9/promote9 with SCREEN9_*/GUARD9_*, rows kind=run9 screen=v9 in results/cifar10_hparam_screen_v7.jsonl; one-job pattern scripts/v9_job.sbatch + scripts/v9_unit_checks.py (bit-identity vs 576b994 in fresh subprocesses).",
+      "status": "active",
+      "author": "comment_handler@576b994",
+      "written_at": 1795768560.0222192,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py",
+        "src/optim_lib.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T24",
+      "category": "insight",
+      "content": "Agent v9 screen (job 2342091, 240 dev-seed runs, seeds 500-523/600-623) -> STOP. vs G argmax val: B3 betas(0.85,0.95) +0.147pp z3.3 in discovery but +0.076 z1.2 (12/24) on fresh seeds; T1 lr tilt 1.2->0.8 +0.07 -> +0.02; beta2 0.95/0.999 ~0; W1/W2 wd front/back-loaded -0.06..-0.08. G is a local optimum for lr, wd, betas and within-run wd/lr schedules; best-of-6 discovery gains halve on fresh seeds. Don't rescreen AdamW hparams around G with n=24.",
+      "status": "active",
+      "author": "comment_handler@576b994",
+      "written_at": 1795772622.2329547,
+      "affects": [
+        "results/cifar10_hparam_screen_v7.jsonl",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T25",
+      "category": "pitfall",
+      "content": "Bit-identity unit checks across fresh processes need torch.backends.cudnn.benchmark=False + deterministic=True (autotuner gave a 2e-7 val-loss diff in job 2342085). Reference code copied to a temp dir must have its ROOT/CACHE/RES globals repointed at the workspace (scripts/v9_unit_checks.py).",
+      "status": "active",
+      "author": "comment_handler@576b994",
+      "written_at": 1795772623.6398666,
+      "affects": [
+        "scripts/v9_unit_checks.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T26",
+      "category": "pitfall",
+      "content": "NeuriCo does NOT restore git-ignored files (e.g. results/ckpt/*.pt) when it resets to the parent after a rejected attempt. The scorer evaluates whatever checkpoints are on disk, so an attempt that does not rewrite the scored checkpoints is scored on stale weights from a previous attempt (attempt 2 from a7a96e3 scored attempt 1's v5 weights). Every attempt that changes a scored method must regenerate (or deliberately keep, and say so) all checkpoints listed in results/scoring_manifest.json, and record the checkpoint mtimes / job IDs it produced.",
+      "status": "active",
+      "author": "user (NeuriCo bug, 2026-11-27)",
+      "written_at": 1795790381.779267,
+      "affects": [
+        "results/ckpt",
+        "results/scoring_manifest.json"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T27",
+      "category": "informative",
+      "content": "USER DIRECTION: the research question is whether an LLM agent that optimizes DURING training (acting mid-run, after some number of steps) beats static optimizers. So far the in-training LLM is inert: on CIFAR it chose keep, lr x1, wd x1 at all 35 mid-training decision points across 5 seeds; agentic_v6 was bit-identical to control_hparam_policy_v6 (T15); every CIFAR gain came from design-time screens plus snapshot selection. Next iterations should make the mid-training decisions matter, and prove it with an ablation of the same pipeline with mid-training actions frozen. Keep the equal-budget comparison and the sealed scoring contract unchanged.",
+      "status": "active",
+      "author": "user (research direction 1/2)",
+      "written_at": 1795790388.2701638,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    },
+    {
+      "id": "T28",
+      "category": "informative",
+      "content": "USER DIRECTION, ideas: start acting only after a warm-up/burn-in number of steps; pick decision points by training phase or signals (val plateau, loss slope, grad-norm, per-group stats) rather than a fixed every-135-steps cadence; offer interventions whose effect the LLM can observe within the run (LR-drop timing and size, wd change, late optimizer switch, re-warmup) and the evidence to choose among them. GSM8K currently 'wins' by selecting the untrained base model; an in-training agent that actually improves fine-tuning would be a stronger result.",
+      "status": "active",
+      "author": "user (research direction 2/2)",
+      "written_at": 1795790388.5216026,
+      "affects": [
+        "src/agent.py",
+        "src/cifar_experiment.py",
+        "src/gsm8k_experiment.py"
+      ],
+      "cleared_by": "",
+      "cleared_at": 0.0,
+      "cleared_at_attempt": "",
+      "pruned_reason": "",
+      "pruned_at": 0.0,
+      "pruned_at_attempt": ""
+    }
+  ]
+}
